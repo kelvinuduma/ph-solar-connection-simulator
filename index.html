@@ -1,0 +1,3681 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Harcourt 2-Bedroom Solar Connection Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6F7;
+    --surface: #FFFFFF;
+    --surface-alt: #EEF2F5;
+    --surface-tint: #F8FAFB;
+    --border: #D4DCE1;
+    --border-strong: #9FB0BA;
+    --ink: #11181C;
+    --ink-muted: #52606D;
+    --accent: #0F766E;
+    --accent-soft: rgba(15, 118, 110, 0.10);
+
+    --pv: #D97706;
+    --pv-soft: rgba(217, 119, 6, 0.12);
+    --batt: #0F766E;
+    --batt-soft: rgba(15, 118, 110, 0.12);
+    --grid: #2563EB;
+    --grid-soft: rgba(37, 99, 235, 0.11);
+    --main: #15803D;
+    --main-soft: rgba(21, 128, 61, 0.11);
+    --smart: #C2410C;
+    --smart-soft: rgba(194, 65, 12, 0.11);
+    --fault: #DC2626;
+    --fault-soft: rgba(220, 38, 38, 0.11);
+    --earth: #65A30D;
+    --earth-soft: rgba(101, 163, 13, 0.12);
+    --dead: #94A3B8;
+
+    --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --text-heading: 1.125rem;
+    --text-sub: 0.9375rem;
+    --text-body: 0.875rem;
+    --text-sm: 0.8125rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0E1419;
+    --surface: #151E24;
+    --surface-alt: #1C272F;
+    --surface-tint: #19242B;
+    --border: #2B3944;
+    --border-strong: #475B6A;
+    --ink: #E6EDF2;
+    --ink-muted: #98A9B6;
+    --accent: #2DD4BF;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+
+    --pv: #F59E0B;
+    --pv-soft: rgba(245, 158, 11, 0.16);
+    --batt: #2DD4BF;
+    --batt-soft: rgba(45, 212, 191, 0.14);
+    --grid: #60A5FA;
+    --grid-soft: rgba(96, 165, 250, 0.15);
+    --main: #4ADE80;
+    --main-soft: rgba(74, 222, 128, 0.14);
+    --smart: #FB923C;
+    --smart-soft: rgba(251, 146, 60, 0.15);
+    --fault: #F87171;
+    --fault-soft: rgba(248, 113, 113, 0.16);
+    --earth: #A3E635;
+    --earth-soft: rgba(163, 230, 53, 0.15);
+    --dead: #475569;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.48;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+  }
+
+  .brand-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.8vw, 1.4375rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background-color: var(--surface-alt);
+    padding: 2px;
+    gap: 2px;
+    max-width: 100%;
+  }
+
+  .segmented label {
+    position: relative;
+    cursor: pointer;
+    padding: 6px 11px;
+    border-radius: 5px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+    user-select: none;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    white-space: nowrap;
+  }
+
+  .segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .segmented input:checked + span {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .segmented label:has(input:checked) {
+    background-color: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-track {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: var(--border-strong);
+    transition: background-color 180ms var(--ease);
+    flex-shrink: 0;
+  }
+
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    transition: transform 180ms var(--ease);
+  }
+
+  input[type="checkbox"].toggle-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  input[type="checkbox"].toggle-input:checked + .switch-track {
+    background-color: var(--accent);
+  }
+
+  input[type="checkbox"].toggle-input:checked + .switch-track::after {
+    transform: translateX(18px);
+  }
+
+  input[type="checkbox"].toggle-input:focus-visible + .switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .workspace {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .diag-strip {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--main);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+  }
+
+  .diag-strip[data-state="warn"] {
+    border-left-color: var(--pv);
+    background-color: var(--pv-soft);
+  }
+
+  .diag-strip[data-state="shed"] {
+    border-left-color: var(--smart);
+    background-color: var(--smart-soft);
+  }
+
+  .diag-strip[data-state="fault"] {
+    border-left-color: var(--fault);
+    background-color: var(--fault-soft);
+  }
+
+  .diag-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 240px;
+    flex: 1;
+  }
+
+  .diag-title {
+    font-family: var(--font-display);
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .diag-detail {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .diag-metrics {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .metric-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .metric-label {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .metric-val {
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.95fr) minmax(340px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .workbench-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .workbench-main > .inspector-section {
+    flex: 1;
+  }
+
+  .schematic-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .panel-hint {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .svg-frame {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface-tint);
+    overflow: hidden;
+  }
+
+  svg#schematicSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .wire-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px 14px;
+    padding-top: 4px;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .legend-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .legend-swatch {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .legend-swatch.dashed {
+    background: repeating-linear-gradient(90deg, var(--earth) 0 5px, transparent 5px 8px);
+  }
+
+  .controls-col {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .control-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .control-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .control-section h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .field-head strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  select.form-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-tint);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease);
+  }
+
+  select.form-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  .time-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-play {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    color: #FFFFFF;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 160ms var(--ease), transform 140ms var(--ease);
+  }
+
+  html[data-theme="dark"] .btn-play {
+    color: #0E1419;
+  }
+
+  .btn-play:hover {
+    opacity: 0.9;
+  }
+
+  .btn-play:active {
+    transform: translateY(1px);
+  }
+
+  .slider-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+
+  .toggle-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .toggle-name {
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .toggle-sub {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .inspector-kv {
+    margin: 0;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .insp-cell {
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .inspector-kv dt {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .inspector-kv dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.38;
+  }
+
+  .section-surface {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .forecast-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 10px 12px;
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .chart-frame {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface-tint);
+    padding: 8px;
+  }
+
+  svg#chartSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    text-align: left;
+  }
+
+  table.schedule-table th {
+    background-color: var(--surface-alt);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.schedule-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+    vertical-align: top;
+  }
+
+  table.schedule-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .td-muted {
+    color: var(--ink-muted);
+  }
+
+  /* SVG styling */
+  .node-box {
+    cursor: pointer;
+    transition: opacity 160ms var(--ease);
+  }
+
+  .node-rect {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    transition: stroke 160ms var(--ease), fill 160ms var(--ease), stroke-width 160ms var(--ease);
+  }
+
+  .node-box.selected .node-rect {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .node-box .legacy-rect {
+    fill: var(--surface-alt);
+    stroke: var(--dead);
+    stroke-dasharray: 6 4;
+  }
+
+  .breaker-click {
+    cursor: pointer;
+  }
+
+  .breaker-click:hover rect {
+    stroke: var(--accent);
+  }
+
+  .svg-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .svg-sub {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    fill: var(--ink-muted);
+  }
+
+  .svg-val {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .svg-label-bg {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .wire-base {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 180ms var(--ease), opacity 180ms var(--ease);
+  }
+
+  .wire-flow {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 8 10;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms var(--ease);
+  }
+
+  .wire-flow.active {
+    opacity: 1;
+    animation: flowForward var(--flow-dur, 1.4s) linear infinite;
+  }
+
+  .wire-flow.reverse {
+    opacity: 1;
+    animation: flowReverse var(--flow-dur, 1.4s) linear infinite;
+  }
+
+  @keyframes flowForward {
+    from { stroke-dashoffset: 36; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes flowReverse {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 36; }
+  }
+
+  .key-jump-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-alt);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .key-jump-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .glossary-section {
+    scroll-margin-top: 76px;
+  }
+
+  .physics-primer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .primer-card {
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .primer-title {
+    font-family: var(--font-display);
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .primer-body {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    margin: 0;
+    line-height: 1.48;
+  }
+
+  .glossary-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .glossary-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 240px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .glossary-search {
+    width: 100%;
+    max-width: 300px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-tint);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    transition: border-color 160ms var(--ease);
+  }
+
+  .glossary-search:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .glossary-count {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .glossary-card {
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .glossary-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .glossary-sym {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .glossary-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .glossary-def {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .glossary-ctx {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    line-height: 1.42;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .glossary-empty {
+    grid-column: 1 / -1;
+    padding: 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  .cost-roi-section {
+    scroll-margin-top: 76px;
+  }
+
+  .roi-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .roi-kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .roi-kpi-label {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .roi-kpi-val {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .roi-kpi-sub {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .roi-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .roi-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .roi-subhead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .num-input {
+    width: 100%;
+    max-width: 128px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-tint);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 160ms var(--ease);
+  }
+
+  .num-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .roi-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preset-btn {
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-alt);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .preset-btn:hover,
+  .preset-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .roi-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface-tint);
+  }
+
+  .roi-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .roi-field label {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .roi-field .num-input {
+    max-width: 100%;
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tier-card {
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .tier-card.active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .tier-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tier-meta {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .tier-price {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .btn-tier {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .btn-tier:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tier-card.active .btn-tier {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  html[data-theme="dark"] .tier-card.active .btn-tier {
+    color: #0E1419;
+  }
+
+  .roi-chart-frame {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface-tint);
+    padding: 8px;
+  }
+
+  svg#roiChartSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .wire-flow.active, .wire-flow.reverse {
+      animation: none !important;
+      stroke-dasharray: none;
+    }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 1120px) {
+    .workbench-grid,
+    .physics-primer,
+    .roi-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .inspector-kv,
+    .glossary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .workbench-main,
+    .schematic-panel,
+    .controls-col,
+    .section-surface,
+    .insp-cell,
+    .forecast-summary,
+    .chart-frame,
+    .table-wrap,
+    .svg-frame,
+    .cost-roi-section,
+    .roi-kpis,
+    .roi-layout,
+    .roi-col,
+    .roi-inputs,
+    .tier-grid,
+    .tier-card,
+    .roi-chart-frame,
+    .glossary-section,
+    .physics-primer,
+    .glossary-grid,
+    .glossary-card,
+    .glossary-toolbar,
+    .glossary-search-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .topbar {
+      padding: 12px 14px;
+    }
+    .workspace {
+      padding: 12px 14px 28px;
+      gap: 14px;
+    }
+    .diag-text {
+      min-width: 0;
+    }
+    .segmented {
+      width: 100%;
+    }
+    .segmented label {
+      flex: 1 1 130px;
+      text-align: center;
+      padding: 6px 8px;
+      white-space: normal;
+      line-height: 1.25;
+    }
+    .forecast-summary,
+    .roi-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wire-legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+    .slider-pair,
+    .roi-inputs,
+    .tier-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .num-input {
+      max-width: 100%;
+    }
+    .inspector-kv,
+    .glossary-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .glossary-search-wrap {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .glossary-search {
+      max-width: 100%;
+    }
+    .diag-metrics {
+      gap: 12px 18px;
+    }
+    .inspector-kv {
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="brand-title">Port Harcourt 2-Bedroom Solar Connection Simulator</h1>
+  <div class="topbar-controls">
+    <div class="segmented" role="radiogroup" aria-label="Deployment phase">
+      <label>
+        <input type="radio" name="phase" value="1" checked>
+        <span>Phase 1 (6kW + 10.24 kWh)</span>
+      </label>
+      <label>
+        <input type="radio" name="phase" value="2">
+        <span>Phase 2 (12kW + 20.48 kWh)</span>
+      </label>
+    </div>
+    <a href="#costRoiSection" class="key-jump-btn">Cost &amp; ROI</a>
+    <a href="#glossaryKey" class="key-jump-btn">Key &amp; units</a>
+    <label class="theme-switch">
+      <input type="checkbox" class="toggle-input" id="themeToggle">
+      <span class="switch-track"></span>
+      <span id="themeLabel">Dark blueprint</span>
+    </label>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="diag-strip" id="diagStrip" data-state="ok" aria-live="polite">
+    <div class="diag-text">
+      <div class="diag-title" id="diagTitle">System operating within rated envelope</div>
+      <div class="diag-detail" id="diagDetail">All breakers closed, battery SoC above Smart Shed cutoff.</div>
+    </div>
+    <div class="diag-metrics">
+      <div class="metric-item">
+        <span class="metric-label">Solar PV input</span>
+        <span class="metric-val" id="mPv">0 W</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Active AC load</span>
+        <span class="metric-val" id="mLoad">0 W</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Battery power</span>
+        <span class="metric-val" id="mBatt">0 W</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Peak startup surge</span>
+        <span class="metric-val" id="mSurge">0 VA</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Estimated runtime</span>
+        <span class="metric-val" id="mRuntime">0 h</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="workbench-grid">
+    <div class="workbench-main">
+      <div class="schematic-panel">
+      <div class="panel-head">
+        <h2>Interactive electrical connection layout</h2>
+        <span class="panel-hint">Click any breaker switch to trip/reset, or click any component to inspect wiring specs.</span>
+      </div>
+
+      <div class="svg-frame">
+        <svg id="schematicSvg" viewBox="0 0 1252 604" role="img" aria-label="Interactive solar inverter battery and dual-output distribution wiring schematic">
+          <defs>
+            <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="var(--border)" stroke-width="0.5" opacity="0.45"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="1252" height="604" fill="url(#draftGrid)"/>
+
+          <!-- ==================== WIRES LAYER ==================== -->
+          <!-- PV Array -> DC Protection -->
+          <path id="w-pv-dc-base" class="wire-base" d="M 244 84 L 284 84" stroke="var(--pv)"/>
+          <path id="w-pv-dc-flow" class="wire-flow" d="M 244 84 L 284 84" stroke="#FFFBEB"/>
+
+          <!-- PV Frame PE -> DC Protection SPD -->
+          <path id="w-pv-pe" class="wire-base" d="M 244 148 L 284 148" stroke="var(--earth)" stroke-dasharray="6 4"/>
+
+          <!-- DC Protection -> Inverter PV IN -->
+          <path id="w-dc-inv-base" class="wire-base" d="M 472 84 L 552 84" stroke="var(--pv)"/>
+          <path id="w-dc-inv-flow" class="wire-flow" d="M 472 84 L 552 84" stroke="#FFFBEB"/>
+
+          <!-- PHED Grid -> AC Input & Bypass -->
+          <path id="w-grid-ac-base" class="wire-base" d="M 244 256 L 284 256" stroke="var(--grid)"/>
+          <path id="w-grid-ac-flow" class="wire-flow" d="M 244 256 L 284 256" stroke="#EFF6FF"/>
+
+          <!-- AC Input & Bypass -> Inverter AC IN -->
+          <path id="w-ac-inv-base" class="wire-base" d="M 472 232 L 552 232" stroke="var(--grid)"/>
+          <path id="w-ac-inv-flow" class="wire-flow" d="M 472 232 L 552 232" stroke="#EFF6FF"/>
+
+          <!-- Manual Bypass Line: AC Box (472,352) -> hops x=486 PE, x=628 DC, x=772 BMS -> x=876 -> Smart & Main DBs -->
+          <path id="w-bypass-base" class="wire-base"
+            d="M 472 352 L 478 352 A 8 8 0 0 1 494 352 L 620 352 A 8 8 0 0 1 636 352 L 764 352 A 8 8 0 0 1 780 352 L 876 352 L 876 302 L 892 302 M 876 302 L 876 240 A 8 8 0 0 1 876 224 L 876 156 L 892 156"
+            stroke="var(--dead)"/>
+          <path id="w-bypass-flow" class="wire-flow"
+            d="M 472 352 L 478 352 A 8 8 0 0 1 494 352 L 620 352 A 8 8 0 0 1 636 352 L 764 352 A 8 8 0 0 1 780 352 L 876 352 L 876 302 L 892 302 M 876 302 L 876 240 A 8 8 0 0 1 876 224 L 876 156 L 892 156"
+            stroke="#EFF6FF"/>
+
+          <!-- Inverter -> 200A DC MCCB -> Battery 48V Bus -->
+          <path id="w-inv-mccb-base" class="wire-base" d="M 628 260 L 628 280" stroke="var(--batt)" stroke-width="5"/>
+          <path id="w-mccb-batt-base" class="wire-base" d="M 628 328 L 628 376" stroke="var(--batt)" stroke-width="5"/>
+          <path id="w-batt-flow" class="wire-flow" d="M 628 260 L 628 376" stroke="#ECFEFF"/>
+
+          <!-- Inverter <-> Battery BMS Comms -->
+          <path id="w-bms-comms" class="wire-base" d="M 772 260 L 772 376" stroke="var(--accent)" stroke-dasharray="5 4" stroke-width="2.2"/>
+
+          <!-- Inverter Main AC OUT -> Main Essential Bus -->
+          <path id="w-inv-main-base" class="wire-base" d="M 814 84 L 892 84" stroke="var(--main)"/>
+          <path id="w-inv-main-flow" class="wire-flow" d="M 814 84 L 892 84" stroke="#ECFDF5"/>
+
+          <!-- Inverter Smart AC OUT -> Smart Load Bus -->
+          <path id="w-inv-smart-base" class="wire-base" d="M 814 232 L 892 232" stroke="var(--smart)"/>
+          <path id="w-inv-smart-flow" class="wire-flow" d="M 814 232 L 892 232" stroke="#FFF7ED"/>
+
+          <!-- Protective Earth (PE) Bonding Network (all routes stay strictly clear of wire-gauge labels and node boxes) -->
+          <path id="w-pe-net" class="wire-base"
+            d="M 472 148 L 486 148 L 486 582 L 1057 582 L 1057 554 M 472 306 L 486 306 M 552 248 L 486 248 M 814 516 L 892 516 M 1222 174 L 1236 174 L 1236 464 L 1222 464 M 1222 384 L 1236 384"
+            stroke="var(--earth)" stroke-dasharray="7 4" stroke-width="2.5"/>
+
+          <!-- ==================== WIRE GAUGE LABELS ==================== -->
+          <g pointer-events="none">
+            <rect class="svg-label-bg" x="496" y="48" width="50" height="22" rx="4"/>
+            <text class="svg-sub" x="521" y="64" text-anchor="middle">6mm²</text>
+
+            <rect class="svg-label-bg" x="494" y="198" width="54" height="22" rx="4"/>
+            <text class="svg-sub" x="521" y="214" text-anchor="middle">10mm²</text>
+
+            <rect class="svg-label-bg" x="747" y="292" width="50" height="24" rx="4"/>
+            <text class="svg-sub" x="772" y="309" text-anchor="middle">BMS</text>
+
+            <rect class="svg-label-bg" x="818" y="48" width="50" height="22" rx="4"/>
+            <text class="svg-sub" x="843" y="64" text-anchor="middle">6mm²</text>
+
+            <rect class="svg-label-bg" x="816" y="198" width="54" height="22" rx="4"/>
+            <text class="svg-sub" x="843" y="214" text-anchor="middle">10mm²</text>
+
+            <rect class="svg-label-bg" x="708" y="571" width="144" height="22" rx="4"/>
+            <text class="svg-sub" x="780" y="587" text-anchor="middle">16mm² Earth Bus</text>
+          </g>
+
+          <!-- ==================== COMPONENT NODES ==================== -->
+
+          <!-- 1. Rooftop PV Array -->
+          <g class="node-box" id="node-pv" data-inspect="pv">
+            <rect class="node-rect" x="20" y="24" width="224" height="168" rx="8"/>
+            <rect x="20" y="24" width="224" height="32" rx="8" fill="var(--pv-soft)"/>
+            <line x1="20" y1="56" x2="244" y2="56" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="34" y="45">Rooftop PV array</text>
+            <text class="svg-val" id="svg-pv-model" x="34" y="79">8 x 550W M10</text>
+            <text class="svg-sub" id="svg-pv-topo" x="34" y="103">1S8 | 396V Voc | 13.2A</text>
+            <text class="svg-val" id="svg-pv-watts" x="34" y="133" fill="var(--pv)">0 W live</text>
+            <text class="svg-sub" id="svg-pv-clip" x="34" y="159">MPPT: 334V (85-450V)</text>
+            <circle cx="244" cy="84" r="4.5" fill="var(--pv)"/>
+            <circle cx="244" cy="148" r="4.5" fill="var(--earth)"/>
+          </g>
+
+          <!-- 2. DC Protection Box -->
+          <g class="node-box" id="node-dcbox" data-inspect="dcbox">
+            <rect class="node-rect" x="284" y="24" width="188" height="168" rx="8"/>
+            <rect x="284" y="24" width="188" height="32" rx="8" fill="var(--pv-soft)"/>
+            <line x1="284" y1="56" x2="472" y2="56" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="298" y="45">DC protection</text>
+
+            <g class="breaker-click" id="brk-dc" data-breaker="dc">
+              <rect x="296" y="66" width="164" height="46" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <text class="svg-sub" x="306" y="85">32A 500V DC MCB</text>
+              <text class="svg-val" id="svg-brk-dc-state" x="306" y="104" fill="var(--main)">Closed (ON)</text>
+            </g>
+
+            <rect x="296" y="122" width="164" height="50" rx="6" fill="var(--earth-soft)" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-sub" x="306" y="143">Type II 500V DC SPD</text>
+            <text class="svg-sub" x="306" y="163">To 16mm² PE bar</text>
+
+            <circle cx="284" cy="84" r="4.5" fill="var(--pv)"/>
+            <circle cx="472" cy="84" r="4.5" fill="var(--pv)"/>
+            <circle cx="284" cy="148" r="4.5" fill="var(--earth)"/>
+            <circle cx="472" cy="148" r="4.5" fill="var(--earth)"/>
+          </g>
+
+          <!-- 3. PHED Grid / Backup Gen -->
+          <g class="node-box" id="node-grid" data-inspect="grid">
+            <rect class="node-rect" x="20" y="212" width="224" height="172" rx="8"/>
+            <rect x="20" y="212" width="224" height="32" rx="8" fill="var(--grid-soft)"/>
+            <line x1="20" y1="244" x2="244" y2="244" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="34" y="233">PHED grid / gen</text>
+            <text class="svg-val" id="svg-grid-status" x="34" y="271" fill="var(--dead)">Off-grid (Outage)</text>
+            <text class="svg-sub" x="34" y="296">230V AC 50Hz input</text>
+            <text class="svg-val" id="svg-grid-watts" x="34" y="324">0 W draw</text>
+            <text class="svg-sub" x="34" y="349">Changeover / meter feed</text>
+            <circle cx="244" cy="256" r="4.5" fill="var(--grid)"/>
+          </g>
+
+          <!-- 4. AC Input & Manual Bypass Box -->
+          <g class="node-box" id="node-acbox" data-inspect="acbox">
+            <rect class="node-rect" x="284" y="212" width="188" height="172" rx="8"/>
+            <rect x="284" y="212" width="188" height="32" rx="8" fill="var(--grid-soft)"/>
+            <line x1="284" y1="244" x2="472" y2="244" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="298" y="233">AC input &amp; MTS</text>
+
+            <g class="breaker-click" id="brk-acin" data-breaker="acin">
+              <rect x="296" y="254" width="164" height="44" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <text class="svg-sub" x="306" y="272">63A AC MCB + SPD</text>
+              <text class="svg-val" id="svg-brk-acin-state" x="306" y="291" fill="var(--main)">Closed (ON)</text>
+            </g>
+
+            <g class="breaker-click" id="brk-mts" data-breaker="mts">
+              <rect x="296" y="308" width="164" height="56" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <text class="svg-sub" x="306" y="328">Manual bypass MTS</text>
+              <text class="svg-val" id="svg-mts-state" x="306" y="350" fill="var(--accent)">Hybrid (Inverter)</text>
+            </g>
+
+            <circle cx="284" cy="256" r="4.5" fill="var(--grid)"/>
+            <circle cx="472" cy="232" r="4.5" fill="var(--grid)"/>
+            <circle cx="472" cy="306" r="4.5" fill="var(--earth)"/>
+            <circle cx="472" cy="352" r="4.5" fill="var(--dead)" id="dot-bypass-out"/>
+          </g>
+
+          <!-- 5. itel IPV-6K48UPRO Hybrid Inverter -->
+          <g class="node-box" id="node-inverter" data-inspect="inverter">
+            <rect class="node-rect" x="552" y="24" width="262" height="236" rx="8"/>
+            <rect x="552" y="24" width="262" height="36" rx="8" fill="var(--accent-soft)"/>
+            <line x1="552" y1="60" x2="814" y2="60" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" id="svg-inv-title" x="566" y="47">itel IPV-6K48UPRO</text>
+            <text class="svg-sub" id="svg-inv-cap" x="566" y="81">1 unit | 6.0kW | 12kVA surge</text>
+
+            <rect x="566" y="90" width="234" height="112" rx="6" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.2"/>
+            <text class="svg-val" id="svg-inv-mode" x="578" y="111">Mode: Off-grid</text>
+            <text class="svg-sub" id="svg-inv-out" x="578" y="134">Output: 0 / 6,000 W</text>
+            <text class="svg-sub" id="svg-inv-mppt" x="578" y="156">MPPT: 0 W (27A max)</text>
+            <text class="svg-sub" id="svg-inv-eff" x="578" y="178">Eff: 93% | Surge: 0 VA</text>
+            <text class="svg-sub" id="svg-inv-parallel" x="566" y="224">IP54 | Dual AC + Smart port</text>
+            <text class="svg-sub" x="566" y="244">Max chg: 120A | Disch: 130A</text>
+
+            <circle cx="552" cy="84" r="4.5" fill="var(--pv)"/>
+            <circle cx="552" cy="232" r="4.5" fill="var(--grid)"/>
+            <circle cx="552" cy="248" r="4.5" fill="var(--earth)"/>
+            <circle cx="814" cy="84" r="4.5" fill="var(--main)"/>
+            <circle cx="814" cy="232" r="4.5" fill="var(--smart)"/>
+            <circle cx="628" cy="260" r="5" fill="var(--batt)"/>
+            <circle cx="772" cy="260" r="4" fill="var(--accent)"/>
+          </g>
+
+          <!-- 6. 200A DC MCCB (Battery Isolator) -->
+          <g class="node-box breaker-click" id="node-mccb" data-inspect="mccb" data-breaker="batt">
+            <rect class="node-rect" x="554" y="280" width="148" height="48" rx="6"/>
+            <text class="svg-sub" x="628" y="299" text-anchor="middle">200A MCCB · 50mm²</text>
+            <text class="svg-val" id="svg-brk-batt-state" x="628" y="319" text-anchor="middle" fill="var(--main)">Closed (ON)</text>
+            <circle cx="628" cy="280" r="4" fill="var(--batt)"/>
+            <circle cx="628" cy="328" r="4" fill="var(--batt)"/>
+          </g>
+
+          <!-- 7. itel IPL-51200X Battery Bank -->
+          <g class="node-box" id="node-battery" data-inspect="battery">
+            <rect class="node-rect" x="552" y="376" width="262" height="178" rx="8"/>
+            <rect x="552" y="376" width="262" height="34" rx="8" fill="var(--batt-soft)"/>
+            <line x1="552" y1="410" x2="814" y2="410" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" id="svg-batt-title" x="566" y="398">itel IPL-51200X</text>
+            <text class="svg-sub" id="svg-batt-spec" x="566" y="430">10.24 kWh | 51.2V 200Ah LiFePO4</text>
+
+            <rect x="566" y="442" width="234" height="22" rx="4" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1"/>
+            <rect id="svg-batt-bar" x="568" y="444" width="160" height="18" rx="3" fill="var(--batt)"/>
+            <text class="svg-val" id="svg-batt-soc" x="683" y="457" text-anchor="middle">70%</text>
+
+            <text class="svg-val" id="svg-batt-power" x="566" y="489">Idle: 0 W (0.0 A)</text>
+            <text class="svg-sub" id="svg-batt-volt" x="566" y="512">Bus: 52.8 V DC | BMS CAN</text>
+            <text class="svg-sub" id="svg-batt-max" x="566" y="534">200A max | 5-yr CarlCare</text>
+
+            <circle cx="628" cy="376" r="5" fill="var(--batt)"/>
+            <circle cx="772" cy="376" r="4" fill="var(--accent)"/>
+            <circle cx="814" cy="516" r="4.5" fill="var(--earth)"/>
+          </g>
+
+          <!-- 8. Main / Essential Load Distribution Bus -->
+          <g class="node-box" id="node-maindb" data-inspect="maindb">
+            <rect class="node-rect" x="892" y="24" width="330" height="168" rx="8"/>
+            <rect x="892" y="24" width="330" height="32" rx="8" fill="var(--main-soft)"/>
+            <line x1="892" y1="56" x2="1222" y2="56" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="906" y="45">Main / essential AC bus</text>
+            <text class="svg-val" id="svg-main-total" x="1208" y="45" text-anchor="end" fill="var(--main)">820 W</text>
+
+            <g class="breaker-click" id="brk-main" data-breaker="main">
+              <rect x="904" y="66" width="108" height="112" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <text class="svg-sub" x="958" y="88" text-anchor="middle">32A MCB</text>
+              <text class="svg-sub" x="958" y="107" text-anchor="middle">+30mA RCBO</text>
+              <text class="svg-val" id="svg-brk-main-state" x="958" y="136" text-anchor="middle" fill="var(--main)">Closed</text>
+              <text class="svg-sub" id="svg-main-src" x="958" y="164" text-anchor="middle">From INV</text>
+            </g>
+
+            <text class="svg-sub" id="svg-load-lights" x="1026" y="88">Lights &amp; fans: 180 W</text>
+            <text class="svg-sub" id="svg-load-work" x="1026" y="114">Starlink + PC: 260 W</text>
+            <text class="svg-sub" id="svg-load-fridge" x="1026" y="140">Fridge + freezer: 380 W</text>
+            <text class="svg-sub" x="1026" y="166">Prioritized overnight</text>
+
+            <circle cx="892" cy="84" r="4.5" fill="var(--main)"/>
+            <circle cx="892" cy="156" r="4.5" fill="var(--dead)"/>
+            <circle cx="1222" cy="174" r="4.5" fill="var(--earth)"/>
+          </g>
+
+          <!-- 9. Smart / Secondary Load Distribution Bus -->
+          <g class="node-box" id="node-smartdb" data-inspect="smartdb">
+            <rect class="node-rect" x="892" y="212" width="330" height="192" rx="8"/>
+            <rect x="892" y="212" width="330" height="32" rx="8" fill="var(--smart-soft)"/>
+            <line x1="892" y1="244" x2="1222" y2="244" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="906" y="233">Smart / secondary AC bus</text>
+            <text class="svg-val" id="svg-smart-total" x="1208" y="233" text-anchor="end" fill="var(--smart)">0 W</text>
+
+            <g class="breaker-click" id="brk-smart" data-breaker="smart">
+              <rect x="904" y="256" width="108" height="134" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <text class="svg-sub" x="958" y="276" text-anchor="middle">40A MCB</text>
+              <text class="svg-sub" x="958" y="295" text-anchor="middle">Contactor</text>
+              <text class="svg-val" id="svg-brk-smart-state" x="958" y="324" text-anchor="middle" fill="var(--main)">Closed</text>
+              <text class="svg-sub" id="svg-contactor-state" x="958" y="352" text-anchor="middle">Coil: Active</text>
+              <text class="svg-sub" id="svg-shed-rule" x="958" y="376" text-anchor="middle">Shed &lt;= 40%</text>
+            </g>
+
+            <text class="svg-sub" id="svg-load-ac1" x="1026" y="278">Master AC: 0 W</text>
+            <text class="svg-sub" id="svg-load-ac2" x="1026" y="306">Bedroom 2 AC: 0 W</text>
+            <text class="svg-sub" id="svg-load-ac3" x="1026" y="334">Parlour AC: 0 W</text>
+            <text class="svg-sub" id="svg-load-micro" x="1026" y="362">Microwave: 0 W</text>
+            <text class="svg-sub" id="svg-ac-mode-note" x="1026" y="388">Type: Inverter ACs</text>
+
+            <circle cx="892" cy="232" r="4.5" fill="var(--smart)"/>
+            <circle cx="892" cy="302" r="4.5" fill="var(--dead)"/>
+            <circle cx="1222" cy="384" r="4.5" fill="var(--earth)"/>
+          </g>
+
+          <!-- 10. Existing 12V Hardware (Strictly Isolated) -->
+          <g class="node-box" id="node-legacy" data-inspect="legacy">
+            <rect class="node-rect legacy-rect" x="20" y="404" width="452" height="150" rx="8"/>
+            <text class="svg-title" x="36" y="432">Existing 12V setup (keep isolated)</text>
+            <text class="svg-sub" x="36" y="458">Su-Kam Falcon 12V UPS + single 12V AGM battery</text>
+            <text class="svg-sub" x="36" y="483">Do not tie to 48V LiFePO4 bus or solar MPPT array.</text>
+            <text class="svg-sub" x="36" y="508">Optional standalone UPS strictly for Starlink / router.</text>
+            <text class="svg-sub" x="36" y="533" fill="var(--fault)">No 48V interconnection permitted</text>
+          </g>
+
+          <!-- 11. Earthing & Surge Grounding Bar -->
+          <g class="node-box" id="node-earth" data-inspect="earth">
+            <rect class="node-rect" x="892" y="424" width="330" height="130" rx="8"/>
+            <rect x="892" y="424" width="330" height="32" rx="8" fill="var(--earth-soft)"/>
+            <line x1="892" y1="456" x2="1222" y2="456" stroke="var(--border)" stroke-width="1"/>
+            <text class="svg-title" x="906" y="445">Earthing &amp; surge protection</text>
+            <text class="svg-sub" x="906" y="481">16mm² Main Earth Bar + 2.4m Rod</text>
+            <text class="svg-sub" x="906" y="507">Bonds PV, SPDs, INV, Batt &amp; DBs</text>
+            <text class="svg-sub" x="906" y="533">Target ground resistance: &lt; 5 Ohm</text>
+            <circle cx="892" cy="516" r="4.5" fill="var(--earth)"/>
+            <circle cx="1222" cy="464" r="4.5" fill="var(--earth)"/>
+            <circle cx="1057" cy="554" r="4.5" fill="var(--earth)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="wire-legend" aria-label="Wire color key">
+        <span class="legend-entry"><span class="legend-swatch" style="background:var(--pv)"></span>Solar PV DC (6mm²)</span>
+        <span class="legend-entry"><span class="legend-swatch" style="background:var(--batt)"></span>48V Battery DC (50mm²)</span>
+        <span class="legend-entry"><span class="legend-swatch" style="background:var(--grid)"></span>PHED Grid / AC IN (10mm²)</span>
+        <span class="legend-entry"><span class="legend-swatch" style="background:var(--main)"></span>Main Essential AC (6mm²)</span>
+        <span class="legend-entry"><span class="legend-swatch" style="background:var(--smart)"></span>Smart Load AC (10mm²)</span>
+        <span class="legend-entry"><span class="legend-swatch dashed"></span>Protective Earth (16mm² PE)</span>
+      </div>
+    </div>
+
+    <div class="section-surface inspector-section" id="inspectorPanel">
+      <div class="panel-head">
+        <h2 id="inspTitle">itel IPV-6K48UPRO Hybrid Inverter</h2>
+        <span class="panel-hint">Selected component &amp; wiring spec (click any block on the layout above)</span>
+      </div>
+      <dl class="inspector-kv" id="inspBody"></dl>
+    </div>
+  </div>
+
+    <aside class="controls-col">
+      <div class="control-section">
+        <h3>Environment &amp; power source</h3>
+
+        <div class="field-row">
+          <div class="field-head">
+            <label for="timeSlider">Port Harcourt time of day</label>
+            <strong id="valTime">13:00 WAT</strong>
+          </div>
+          <div class="time-row">
+            <input type="range" id="timeSlider" min="0" max="95" value="52">
+            <button type="button" class="btn-play" id="btnPlay">Play 24h</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-head">
+            <label for="weatherSelect">Port Harcourt sky condition</label>
+          </div>
+          <select class="form-select" id="weatherSelect">
+            <option value="clear">Clear dry / Harmattan (4.7 PSH)</option>
+            <option value="partly" selected>Typical PH partly cloudy (3.8 PSH)</option>
+            <option value="rainy">Heavy PH rainy / overcast (1.9 PSH)</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <span class="toggle-meta">
+            <span class="toggle-name">PHED Grid / Backup Generator</span>
+            <span class="toggle-sub">230V AC available at input breaker</span>
+          </span>
+          <input type="checkbox" class="toggle-input" id="chkGrid">
+          <span class="switch-track"></span>
+        </label>
+
+        <div class="field-row">
+          <div class="field-head">
+            <label for="bypassSelect">Manual transfer / bypass switch (MTS)</label>
+          </div>
+          <select class="form-select" id="bypassSelect">
+            <option value="hybrid" selected>Normal hybrid (Inverter + Dual AC)</option>
+            <option value="bypass">Grid direct bypass (Inverter isolated)</option>
+            <option value="off">All AC distribution isolated (Off)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>PV array &amp; battery protection</h3>
+
+        <div class="field-row">
+          <div class="field-head">
+            <label for="arraySelect">Solar panel array configuration</label>
+          </div>
+          <select class="form-select" id="arraySelect">
+            <option value="6x550">6 x 550W M10 (1S6, 3.30 kWp, 13.2A)</option>
+            <option value="8x550" selected>8 x 550W M10 (1S8, 4.40 kWp, PH Phase 1)</option>
+            <option value="6x600">6 x 600W G12 (1S6, 3.60 kWp, 17.5A trap)</option>
+            <option value="12x550">12 x 550W M10 (2P6S, 6.60 kWp, 26.4A)</option>
+            <option value="12x600">12 x 600W G12 (2P6S, 7.20 kWp, 35.0A clip)</option>
+          </select>
+        </div>
+
+        <div class="slider-pair">
+          <div class="field-row">
+            <div class="field-head">
+              <label for="socSlider">Battery SoC</label>
+              <strong id="valSoc">70%</strong>
+            </div>
+            <input type="range" id="socSlider" min="10" max="100" value="70">
+          </div>
+
+          <div class="field-row">
+            <div class="field-head">
+              <label for="shedSlider">Smart shed cutoff</label>
+              <strong id="valShed">40%</strong>
+            </div>
+            <input type="range" id="shedSlider" min="20" max="60" value="40">
+          </div>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>Main essential bus loads</h3>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Lights &amp; ceiling fans</span>
+              <span class="toggle-sub">180 W continuous</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkLights" checked>
+            <span class="switch-track"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Starlink + workstation</span>
+              <span class="toggle-sub">260 W continuous</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkWork" checked>
+            <span class="switch-track"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Fridge + kitchen freezer</span>
+              <span class="toggle-sub">380 W avg (1,064 VA compressor surge)</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkFridge" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>Smart secondary bus loads</h3>
+        <div class="segmented" role="radiogroup" aria-label="Air conditioner compressor type" style="width:100%;">
+          <label style="flex:1; text-align:center;">
+            <input type="radio" name="actype" value="inverter" checked>
+            <span>Inverter ACs (850W)</span>
+          </label>
+          <label style="flex:1; text-align:center;">
+            <input type="radio" name="actype" value="fixed">
+            <span>Fixed-speed (1.8kW, 3.2x)</span>
+          </label>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Master bedroom AC</span>
+              <span class="toggle-sub" id="subAc1">850 W inverter AC</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkAc1" checked>
+            <span class="switch-track"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Bedroom 2 AC</span>
+              <span class="toggle-sub" id="subAc2">850 W inverter AC</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkAc2">
+            <span class="switch-track"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Parlour AC</span>
+              <span class="toggle-sub" id="subAc3">850 W inverter AC</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkAc3">
+            <span class="switch-track"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-name">Kitchen microwave</span>
+              <span class="toggle-sub">1,200 W intermittent load</span>
+            </span>
+            <input type="checkbox" class="toggle-input" id="chkMicro">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section-surface forecast-section">
+    <div class="panel-head">
+      <h2>24-hour Port Harcourt energy &amp; SoC forecast</h2>
+      <span class="panel-hint">Models 93% inverter efficiency, 95% charge efficiency, Smart Shed hysteresis, and daily appliance schedule. Click chart to scrub time.</span>
+    </div>
+
+    <div class="forecast-summary">
+      <div class="metric-item">
+        <span class="metric-label">Daily PV yield</span>
+        <span class="metric-val" id="sumYield">0.0 kWh</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Daily AC demand</span>
+        <span class="metric-val" id="sumDemand">0.0 kWh</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Minimum SoC</span>
+        <span class="metric-val" id="sumMinSoc">0%</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Smart bus shed</span>
+        <span class="metric-val" id="sumShed">0.0 h</span>
+      </div>
+    </div>
+
+    <div class="chart-frame">
+      <svg id="chartSvg" viewBox="0 0 1180 240" role="img" aria-label="24-hour solar generation, load demand, and battery SoC chart"></svg>
+    </div>
+  </section>
+
+  <section class="section-surface">
+    <div class="panel-head">
+      <h2>Installer cable, breaker &amp; protection schedule</h2>
+      <span class="panel-hint" id="schedSubtitle">Sized for Phase 1 (6kW + 10.24 kWh)</span>
+    </div>
+    <div class="table-wrap">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>Circuit</th>
+            <th>Cable gauge</th>
+            <th>Protection / switchgear</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-surface cost-roi-section" id="costRoiSection" aria-labelledby="costRoiHeading">
+    <div class="panel-head">
+      <h2 id="costRoiHeading">System cost, capacity expansion &amp; 10-year savings</h2>
+      <span class="panel-hint" id="costRoiSubtitle">Nigeria 2026 NGN market baseline for Phase 1 (6kW + 10.24 kWh). Edit unit prices or fuel inputs below to model custom quotes.</span>
+    </div>
+
+    <div class="roi-kpis">
+      <div class="roi-kpi-item">
+        <span class="roi-kpi-label">Active config CAPEX</span>
+        <span class="roi-kpi-val" id="roiCapex">₦0</span>
+        <span class="roi-kpi-sub" id="roiCapexSub">Phase 1 starter build</span>
+      </div>
+      <div class="roi-kpi-item">
+        <span class="roi-kpi-label">Year 1 net savings</span>
+        <span class="roi-kpi-val" id="roiYr1">₦0</span>
+        <span class="roi-kpi-sub" id="roiYr1Sub">~₦0 / month net</span>
+      </div>
+      <div class="roi-kpi-item">
+        <span class="roi-kpi-label">Estimated payback</span>
+        <span class="roi-kpi-val" id="roiPayback">0.0 yrs</span>
+        <span class="roi-kpi-sub" id="roiPaybackSub">0 months to break-even</span>
+      </div>
+      <div class="roi-kpi-item">
+        <span class="roi-kpi-label">10-year cumulative net</span>
+        <span class="roi-kpi-val" id="roi10Yr">₦0</span>
+        <span class="roi-kpi-sub" id="roi10YrSub">After CAPEX &amp; annual O&amp;M</span>
+      </div>
+    </div>
+
+    <div class="roi-layout">
+      <div class="roi-col">
+        <h3 class="roi-subhead">Editable Bill of Materials (BOM)</h3>
+        <div class="table-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>Item / scope</th>
+                <th>Qty / phase</th>
+                <th>Unit cost (NGN)</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="bomTableBody">
+              <tr>
+                <td><strong>itel IPV-6K48UPRO</strong><div class="td-muted">6kW / 48V hybrid inverter</div></td>
+                <td id="bomInvQty">1 unit</td>
+                <td><input type="number" class="num-input" id="bomInvPrice" min="0" step="10000" value="620000" aria-label="Inverter unit price NGN"></td>
+                <td id="bomInvSub"><strong>₦620,000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>itel IPL-51200X</strong><div class="td-muted">10.24 kWh LiFePO4 cabinet</div></td>
+                <td id="bomBattQty">1 unit</td>
+                <td><input type="number" class="num-input" id="bomBattPrice" min="0" step="10000" value="1980000" aria-label="Battery cabinet unit price NGN"></td>
+                <td id="bomBattSub"><strong>₦1,980,000</strong></td>
+              </tr>
+              <tr>
+                <td><strong id="bomPanelLabel">550W M10 Solar Panels</strong><div class="td-muted" id="bomPanelMeta">Active rooftop array preset</div></td>
+                <td id="bomPanelQty">8 pcs</td>
+                <td><input type="number" class="num-input" id="bomPanelPrice" min="0" step="5000" value="145000" aria-label="Solar panel unit price NGN"></td>
+                <td id="bomPanelSub"><strong>₦1,160,000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Protection, BOS &amp; Cables</strong><div class="td-muted" id="bomBosNote">SPDs, MCBs, 200A MCCB, 50mm²/16mm² PE, MTS</div></td>
+                <td id="bomBosQty">Phase 1 lot</td>
+                <td><input type="number" class="num-input" id="bomBosPrice" min="0" step="10000" value="520000" aria-label="Phase 1 BOS hardware lot price NGN"></td>
+                <td id="bomBosSub"><strong>₦520,000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Rails, Labour &amp; Commissioning</strong><div class="td-muted" id="bomInstNote">Roof mounts, trunking, earth rod pit</div></td>
+                <td id="bomInstQty">Phase 1 scope</td>
+                <td><input type="number" class="num-input" id="bomInstallPrice" min="0" step="10000" value="260000" aria-label="Phase 1 installation price NGN"></td>
+                <td id="bomInstSub"><strong>₦260,000</strong></td>
+              </tr>
+              <tr>
+                <td colspan="3"><strong>Total installed CAPEX for active setup</strong></td>
+                <td id="bomTotalCapex"><strong>₦4,540,000</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="roi-subhead">Capacity expansion roadmap</h3>
+        <div class="tier-grid" id="tierGrid">
+          <article class="tier-card" id="tierCard1">
+            <h4 class="tier-title">Phase 1 Starter</h4>
+            <p class="tier-meta">1x 6kW inverter, 10.24 kWh LiFePO4, 8x 550W (4.40 kWp). Runs essential bus + 1 inverter AC.</p>
+            <div class="tier-price" id="tierPrice1">₦4,540,000</div>
+            <button type="button" class="btn-tier" data-tier="1">Load Phase 1</button>
+          </article>
+          <article class="tier-card" id="tierCard15">
+            <h4 class="tier-title">Phase 1.5 PV Boost</h4>
+            <p class="tier-meta" id="tierMeta15">Add 4x 550W panels (+680k) to reach 2P6S (6.60 kWp, 26.4A &lt;= 27A MPPT) for rainy season yield.</p>
+            <div class="tier-price" id="tierPrice15">₦5,220,000</div>
+            <button type="button" class="btn-tier" data-tier="1.5">Load Phase 1.5</button>
+          </article>
+          <article class="tier-card" id="tierCard2">
+            <h4 class="tier-title">Phase 2 Dual-Bus</h4>
+            <p class="tier-meta" id="tierMeta2">2x parallel 6kW (12kW / 24kVA), 20.48 kWh, 12x 550W. Simultaneous ACs, oven/microwave &amp; 2 MPPTs.</p>
+            <div class="tier-price" id="tierPrice2">₦8,240,000</div>
+            <button type="button" class="btn-tier" data-tier="2">Load Phase 2</button>
+          </article>
+        </div>
+      </div>
+
+      <div class="roi-col">
+        <h3 class="roi-subhead">Port Harcourt baseline replaced by solar</h3>
+        <div class="roi-presets" role="group" aria-label="Generator and grid baseline presets">
+          <button type="button" class="preset-btn" data-roi-preset="light">Light gen (3h/d)</button>
+          <button type="button" class="preset-btn active" data-roi-preset="typical">Typical PH (6h/d)</button>
+          <button type="button" class="preset-btn" data-roi-preset="heavy">Heavy gen (8h/d)</button>
+          <button type="button" class="preset-btn" data-roi-preset="grid">Band A grid only</button>
+        </div>
+
+        <div class="roi-inputs">
+          <div class="roi-field">
+            <label for="inpFuelPrice">Petrol price (NGN / L)</label>
+            <input type="number" class="num-input" id="inpFuelPrice" min="0" step="50" value="1200">
+          </div>
+          <div class="roi-field">
+            <label for="inpGenHours">Gen hours avoided / day (1.3 L/h)</label>
+            <input type="number" class="num-input" id="inpGenHours" min="0" max="24" step="0.5" value="6">
+          </div>
+          <div class="roi-field">
+            <label for="inpGenMaint">Gen oil &amp; servicing (NGN / mo)</label>
+            <input type="number" class="num-input" id="inpGenMaint" min="0" step="2500" value="25000">
+          </div>
+          <div class="roi-field">
+            <label for="inpPhedOffset">PHED Band A offset (NGN / mo)</label>
+            <input type="number" class="num-input" id="inpPhedOffset" min="0" step="5000" value="45000">
+          </div>
+          <div class="roi-field">
+            <label for="inpInflation">Energy inflation (% / yr)</label>
+            <input type="number" class="num-input" id="inpInflation" min="0" max="40" step="1" value="12">
+          </div>
+          <div class="roi-field">
+            <label for="inpSolarOm">Solar cleaning &amp; O&amp;M (NGN / yr)</label>
+            <input type="number" class="num-input" id="inpSolarOm" min="0" step="10000" value="60000">
+          </div>
+        </div>
+
+        <div class="roi-chart-frame">
+          <svg id="roiChartSvg" viewBox="0 0 640 220" role="img" aria-label="10-year cumulative net savings versus initial CAPEX chart"></svg>
+        </div>
+
+        <div class="table-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>Horizon</th>
+                <th>Annual net savings</th>
+                <th>Cumulative avoided</th>
+                <th>Net position after CAPEX</th>
+              </tr>
+            </thead>
+            <tbody id="roiMilestoneBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-surface glossary-section" id="glossaryKey" aria-labelledby="glossaryHeading">
+    <div class="panel-head">
+      <h2 id="glossaryHeading">System key: abbreviations &amp; measuring units</h2>
+      <span class="panel-hint">Plain-physics guide to every unit, cable size, breaker code, and solar term shown in this layout.</span>
+    </div>
+
+    <div class="physics-primer">
+      <article class="primer-card">
+        <h3 class="primer-title">Power vs Energy (P = V x I, E = P x t)</h3>
+        <p class="primer-body">Volts (V) act like water pressure, Amps (A) like flow rate in a pipe, Watts (W) measure instantaneous power (V x A), and Watt-hours (Wh or kWh) measure total energy stored or consumed over time, like litres inside a tank.</p>
+      </article>
+      <article class="primer-card">
+        <h3 class="primer-title">Series vs Parallel (1S8 vs 2P6S)</h3>
+        <p class="primer-body">Wiring solar panels in Series (S) adds their voltages while current stays the same; joining strings in Parallel (P) adds their currents while voltage stays constant, which is why two 17.5A G12 strings total 35A and exceed a single 27A MPPT port.</p>
+      </article>
+      <article class="primer-card">
+        <h3 class="primer-title">AC vs DC &amp; Startup Surge (W vs VA)</h3>
+        <p class="primer-body">Panels and batteries work in steady one-way DC, while household appliances run on alternating AC (230V 50Hz). Motors and compressors draw a brief starting kick measured in VA (fixed-speed ACs pull ~3.2x, while inverter ACs ramp gently at ~1.15x).</p>
+      </article>
+    </div>
+
+    <div class="glossary-toolbar">
+      <div class="segmented" role="radiogroup" aria-label="Filter glossary category">
+        <label>
+          <input type="radio" name="glossaryCat" value="all" checked>
+          <span>All</span>
+        </label>
+        <label>
+          <input type="radio" name="glossaryCat" value="units">
+          <span>Units &amp; physics</span>
+        </label>
+        <label>
+          <input type="radio" name="glossaryCat" value="solar">
+          <span>Solar &amp; MPPT</span>
+        </label>
+        <label>
+          <input type="radio" name="glossaryCat" value="battery">
+          <span>Battery &amp; inverter</span>
+        </label>
+        <label>
+          <input type="radio" name="glossaryCat" value="safety">
+          <span>Breakers &amp; grid</span>
+        </label>
+      </div>
+      <div class="glossary-search-wrap">
+        <input type="search" id="glossarySearch" class="glossary-search" placeholder="Filter terms (e.g. MPPT, kWh, RCBO, 50mm²)" aria-label="Filter abbreviations and units">
+        <span class="glossary-count" id="glossaryCount"></span>
+      </div>
+    </div>
+
+    <div class="glossary-grid" id="glossaryGrid"></div>
+  </section>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  const ARRAY_PRESETS = {
+    "6x550": {
+      label: "6 x 550W M10",
+      count: 6,
+      panelW: 550,
+      series: 6,
+      parallel: 1,
+      vocPanel: 49.5,
+      vmpPanel: 41.7,
+      impPanel: 13.2,
+      note: "Safe 13.2A string current leaves full headroom to add a 2nd parallel string of 6 panels later."
+    },
+    "8x550": {
+      label: "8 x 550W M10",
+      count: 8,
+      panelW: 550,
+      series: 8,
+      parallel: 1,
+      vocPanel: 49.5,
+      vmpPanel: 41.7,
+      impPanel: 13.2,
+      note: "Recommended Port Harcourt Phase 1 array: 333.6V Vmp sits squarely in the 85-450V MPPT window."
+    },
+    "6x600": {
+      label: "6 x 600W G12",
+      count: 6,
+      panelW: 600,
+      series: 6,
+      parallel: 1,
+      vocPanel: 41.3,
+      vmpPanel: 34.4,
+      impPanel: 17.5,
+      note: "Single string works (17.5A), but paralleling a 2nd string reaches 35A and clips heavily on one 27A MPPT."
+    },
+    "12x550": {
+      label: "12 x 550W M10",
+      count: 12,
+      panelW: 550,
+      series: 6,
+      parallel: 2,
+      vocPanel: 49.5,
+      vmpPanel: 41.7,
+      impPanel: 13.2,
+      note: "Phase 1: 2P6S = 26.4A (< 27A MPPT max). Phase 2: split 1S6 per inverter MPPT (13.2A each)."
+    },
+    "12x600": {
+      label: "12 x 600W G12",
+      count: 12,
+      panelW: 600,
+      series: 6,
+      parallel: 2,
+      vocPanel: 41.3,
+      vmpPanel: 34.4,
+      impPanel: 17.5,
+      note: "Phase 1: 2P6S pulls 35.0A (> 27A limit) and clips midday solar. Phase 2 splits 1S6 per inverter with zero loss."
+    }
+  };
+
+  // Discrete 15-min sum * 0.25 of sin(pi * u)^1.75 over 12.25h daylight is 6.447h.
+  // Calibrated peakFactor so daily integral matches PH real-world PSH (after roof temp derating).
+  const WEATHER_PROFILES = {
+    clear: { label: "Clear dry / Harmattan", peakFactor: 0.729, cloudDip: 0.0, psh: 4.7 },
+    partly: { label: "Typical PH partly cloudy", peakFactor: 0.617, cloudDip: 0.16, psh: 3.8 },
+    rainy: { label: "Heavy PH rainy / overcast", peakFactor: 0.305, cloudDip: 0.12, psh: 1.9 }
+  };
+
+  const state = {
+    phase: 1,
+    theme: "light",
+    slot: 52, // 13:00
+    playing: false,
+    weather: "partly",
+    gridOnline: false,
+    bypassMode: "hybrid",
+    arrayKey: "8x550",
+    soc: 70,
+    shedCutoff: 40,
+    lights: true,
+    work: true,
+    fridge: true,
+    acType: "inverter",
+    ac1: true,
+    ac2: false,
+    ac3: false,
+    micro: false,
+    brkDc: true,
+    brkAcIn: true,
+    brkBatt: true,
+    brkMain: true,
+    brkSmart: true,
+    selectedInspect: "inverter"
+  };
+
+  let playTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function solarIrradianceFactor(slotIdx, weatherKey) {
+    const hour = slotIdx * 0.25;
+    if (hour <= 6.25 || hour >= 18.5) return 0;
+    const norm = (hour - 6.25) / (18.5 - 6.25);
+    const bell = Math.pow(Math.sin(Math.PI * norm), 1.75);
+    const prof = WEATHER_PROFILES[weatherKey];
+    const cloudCenter = Math.exp(-Math.pow((hour - 14.25) / 1.3, 2));
+    const factor = bell * prof.peakFactor * (1 - prof.cloudDip * cloudCenter);
+    return Math.max(0, Math.min(1, factor));
+  }
+
+  function computePvMetrics(slotIdx, phase, arrayKey, weatherKey, brkDcClosed) {
+    const arr = ARRAY_PRESETS[arrayKey];
+    const irr = solarIrradianceFactor(slotIdx, weatherKey);
+    const invCount = phase === 1 ? 1 : 2;
+    const mpptsUsed = phase === 1 ? 1 : (arr.parallel >= 2 ? 2 : 1);
+    const stringsPerMppt = arr.parallel / mpptsUsed;
+    const vocTotal = arr.series * arr.vocPanel;
+    const vmpTotal = arr.series * arr.vmpPanel;
+    const rawImpTotal = arr.parallel * arr.impPanel * irr;
+    const rawPowerW = arr.count * arr.panelW * irr;
+
+    const mpptCurrentCapTotal = 27 * mpptsUsed;
+    const maxPvPowerCap = 8000 * invCount;
+
+    if (!brkDcClosed || irr <= 0) {
+      return {
+        irr,
+        vocTotal,
+        vmpTotal,
+        rawImpTotal: 0,
+        actualPowerW: 0,
+        clippedW: 0,
+        isCurrentClipped: false,
+        potentialExceeds27A: (stringsPerMppt * arr.impPanel) > 27,
+        stringsPerMppt,
+        mpptsUsed
+      };
+    }
+
+    const currentCappedW = Math.min(rawPowerW, mpptCurrentCapTotal * vmpTotal, maxPvPowerCap);
+    const clippedW = Math.max(0, rawPowerW - currentCappedW);
+
+    return {
+      irr,
+      vocTotal,
+      vmpTotal,
+      rawImpTotal,
+      actualPowerW: Math.round(currentCappedW),
+      clippedW: Math.round(clippedW),
+      isCurrentClipped: clippedW > 15,
+      potentialExceeds27A: (stringsPerMppt * arr.impPanel) > 27,
+      stringsPerMppt,
+      mpptsUsed
+    };
+  }
+
+  function computeInstantSnapshot() {
+    const invCount = state.phase === 1 ? 1 : 2;
+    const invRatedW = 6000 * invCount;
+    const invSurgeVA = 12000 * invCount;
+    const battCapWh = 10240 * invCount;
+    const maxChgA = 120 * invCount;
+    const maxDisA = 130 * invCount;
+
+    const pv = computePvMetrics(state.slot, state.phase, state.arrayKey, state.weather, state.brkDc);
+
+    const lightsW = state.lights ? 180 : 0;
+    const workW = state.work ? 260 : 0;
+    const fridgeW = state.fridge ? 380 : 0;
+    const mainDemandW = lightsW + workW + fridgeW;
+
+    const acEachW = state.acType === "inverter" ? 850 : 1800;
+    const acSurgeMult = state.acType === "inverter" ? 1.15 : 3.2;
+
+    const ac1W = state.ac1 ? acEachW : 0;
+    const ac2W = state.ac2 ? acEachW : 0;
+    const ac3W = state.ac3 ? acEachW : 0;
+    const microW = state.micro ? 1200 : 0;
+    const smartDemandW = ac1W + ac2W + ac3W + microW;
+
+    const gridAvailable = state.gridOnline && state.brkAcIn;
+    const isOffGrid = !gridAvailable;
+
+    let smartAutoShed = false;
+    let mainDeliveredW = 0;
+    let smartDeliveredW = 0;
+    let gridDrawW = 0;
+    let battPowerW = 0;
+    let inverterOutW = 0;
+    let surgeVA = 0;
+    let faultReason = "";
+    let warnReason = "";
+
+    if (state.bypassMode === "off") {
+      mainDeliveredW = 0;
+      smartDeliveredW = 0;
+      if (state.brkBatt && state.soc < 100 && pv.actualPowerW > 0) {
+        const maxChgW = maxChgA * 52.8;
+        battPowerW = Math.min(pv.actualPowerW * 0.95, maxChgW);
+      }
+      warnReason = "Manual transfer switch is in OFF position: all DB circuits are isolated.";
+    } else if (state.bypassMode === "bypass") {
+      if (gridAvailable) {
+        mainDeliveredW = state.brkMain ? mainDemandW : 0;
+        smartDeliveredW = state.brkSmart ? smartDemandW : 0;
+        gridDrawW = mainDeliveredW + smartDeliveredW;
+      } else {
+        faultReason = "Manual bypass selected while PHED/Gen is offline or 63A AC MCB is open: zero output.";
+      }
+    } else {
+      const mainActive = state.brkMain;
+      const smartBreakerOk = state.brkSmart;
+
+      if (isOffGrid && state.soc <= state.shedCutoff && smartDemandW > 0) {
+        smartAutoShed = true;
+      }
+
+      mainDeliveredW = mainActive ? mainDemandW : 0;
+      smartDeliveredW = (smartBreakerOk && !smartAutoShed) ? smartDemandW : 0;
+      const totalRequestedW = mainDeliveredW + smartDeliveredW;
+
+      const activeFridgeSurge = (mainActive && state.fridge) ? 380 * 2.8 : 0;
+      const activeAcCount = (smartBreakerOk && !smartAutoShed) ? ((state.ac1 ? 1 : 0) + (state.ac2 ? 1 : 0) + (state.ac3 ? 1 : 0)) : 0;
+      const activeAcSurge = activeAcCount * acEachW * acSurgeMult;
+      const activeOtherW = (mainActive ? lightsW + workW : 0) + ((smartBreakerOk && !smartAutoShed) ? microW : 0);
+      surgeVA = Math.round(activeOtherW + activeFridgeSurge + activeAcSurge);
+
+      if (!gridAvailable && !state.brkBatt && pv.actualPowerW < totalRequestedW) {
+        faultReason = "200A battery MCCB is open off-grid and solar PV cannot cover load: inverter bus collapsed.";
+        mainDeliveredW = 0;
+        smartDeliveredW = 0;
+      } else if (!gridAvailable && state.soc <= 10 && pv.actualPowerW < totalRequestedW) {
+        faultReason = "Battery at 10% low-voltage cutoff off-grid and PV insufficient: inverter shut down.";
+        mainDeliveredW = 0;
+        smartDeliveredW = 0;
+      } else if (totalRequestedW > invRatedW && isOffGrid) {
+        faultReason = `Continuous overload (${totalRequestedW.toLocaleString()} W > ${invRatedW.toLocaleString()} W inverter rating): inverter trips off-grid.`;
+      } else if (isOffGrid && surgeVA > invSurgeVA) {
+        faultReason = `Startup surge (${surgeVA.toLocaleString()} VA > ${invSurgeVA.toLocaleString()} VA 5s peak): fixed-speed AC startup will trip inverter.`;
+      } else if (totalRequestedW > invRatedW && gridAvailable) {
+        warnReason = `Load (${totalRequestedW.toLocaleString()} W) exceeds inverter ${invRatedW.toLocaleString()} W; grid bypasses excess AC directly.`;
+      }
+
+      if (!faultReason) {
+        inverterOutW = Math.min(totalRequestedW, invRatedW);
+        const dcNeededForLoadW = Math.max(0, inverterOutW - pv.actualPowerW * 0.96) / 0.93;
+        const pvSurplusW = Math.max(0, pv.actualPowerW - inverterOutW / 0.96);
+
+        if (gridAvailable) {
+          const gridToLoadW = Math.max(0, totalRequestedW - pv.actualPowerW * 0.96);
+          let gridChargeW = 0;
+          if (state.brkBatt && state.soc < 100) {
+            const maxChgW = maxChgA * 52.8;
+            const pvChgW = pvSurplusW * 0.95;
+            const headroomW = Math.max(0, maxChgW - pvChgW);
+            gridChargeW = Math.min(headroomW, 2500 * invCount);
+            battPowerW = Math.round(pvChgW + gridChargeW);
+          }
+          gridDrawW = Math.round(gridToLoadW + gridChargeW / 0.94);
+        } else {
+          if (state.brkBatt) {
+            if (pvSurplusW > 0 && state.soc < 100) {
+              battPowerW = Math.round(Math.min(pvSurplusW * 0.95, maxChgA * 52.8));
+            } else if (dcNeededForLoadW > 0) {
+              const maxDisW = maxDisA * 51.2;
+              if (dcNeededForLoadW > maxDisW) {
+                faultReason = `Battery DC draw (${Math.round(dcNeededForLoadW / 51.2)}A) exceeds ${maxDisA}A continuous limit.`;
+              }
+              battPowerW = -Math.round(dcNeededForLoadW);
+            }
+          }
+        }
+      }
+    }
+
+    if (!faultReason && !warnReason) {
+      if (pv.isCurrentClipped) {
+        warnReason = `MPPT 27A limit clipping ${pv.clippedW.toLocaleString()} W of PV power. Switch to Phase 2 or M10 panels to recover it.`;
+      } else if (pv.potentialExceeds27A && state.phase === 1) {
+        warnReason = "Selected G12 panel string Imp (17.5A) prevents safe 2-string expansion on a single 27A MPPT.";
+      }
+    }
+
+    const activeTotalW = mainDeliveredW + smartDeliveredW;
+    const battVolts = 48.8 + (state.soc / 100) * 5.6 + (battPowerW > 200 ? 0.6 : battPowerW < -200 ? -0.5 : 0);
+    const battAmps = battPowerW / battVolts;
+
+    let runtimeText = "Grid backed";
+    if (state.bypassMode === "hybrid" && isOffGrid) {
+      if (battPowerW < -20) {
+        const usableWh = Math.max(0, ((state.soc - 15) / 100) * battCapWh);
+        const hrs = usableWh / Math.abs(battPowerW);
+        runtimeText = hrs > 48 ? "> 48 h" : hrs.toFixed(1) + " h";
+      } else if (battPowerW > 20) {
+        runtimeText = "Charging";
+      } else {
+        runtimeText = "Balanced";
+      }
+    } else if (state.bypassMode === "off") {
+      runtimeText = "Isolated";
+    }
+
+    return {
+      invCount,
+      invRatedW,
+      invSurgeVA,
+      battCapWh,
+      pv,
+      lightsW,
+      workW,
+      fridgeW,
+      ac1W,
+      ac2W,
+      ac3W,
+      microW,
+      mainDeliveredW,
+      smartDeliveredW,
+      activeTotalW,
+      gridAvailable,
+      gridDrawW,
+      battPowerW,
+      battVolts,
+      battAmps,
+      inverterOutW,
+      surgeVA,
+      smartAutoShed,
+      faultReason,
+      warnReason,
+      runtimeText
+    };
+  }
+
+  function run24hSimulation() {
+    const invCount = state.phase === 1 ? 1 : 2;
+    const invRatedW = 6000 * invCount;
+    const battCapWh = 10240 * invCount;
+    const maxChgW = 120 * invCount * 52.8;
+    const dtHours = 0.25;
+
+    let simSoc = state.soc;
+    let smartShedActive = false;
+    let totalPvKwh = 0;
+    let totalDemandKwh = 0;
+    let minSoc = 100;
+    let shedHours = 0;
+
+    const points = [];
+    const acEachW = state.acType === "inverter" ? 850 : 1800;
+
+    for (let i = 0; i < 96; i++) {
+      const hour = i * 0.25;
+      const pv = computePvMetrics(i, state.phase, state.arrayKey, state.weather, state.brkDc);
+
+      const lightsScheduled = state.lights ? ((hour >= 18 || hour < 6.5) ? 180 : 75) : 0;
+      const workScheduled = state.work ? ((hour >= 7 && hour < 23) ? 260 : 95) : 0;
+      const fridgeScheduled = state.fridge ? 380 : 0;
+      const mainReq = state.brkMain ? (lightsScheduled + workScheduled + fridgeScheduled) : 0;
+
+      const nightOrNap = (hour >= 21 || hour < 6) || (hour >= 13 && hour < 16.5);
+      const parlourHrs = (hour >= 11.5 && hour < 22);
+      const microBurst = (Math.abs(hour - 7.5) < 0.2 || Math.abs(hour - 13) < 0.2 || Math.abs(hour - 19.5) < 0.2);
+
+      const smartReq = state.brkSmart ? (
+        (state.ac1 && nightOrNap ? acEachW : 0) +
+        (state.ac2 && nightOrNap ? acEachW : 0) +
+        (state.ac3 && parlourHrs ? acEachW : 0) +
+        (state.micro && microBurst ? 1200 : 0)
+      ) : 0;
+
+      const gridOk = state.gridOnline && state.brkAcIn;
+
+      if (!gridOk && state.bypassMode === "hybrid") {
+        if (simSoc <= state.shedCutoff) smartShedActive = true;
+        else if (smartShedActive && simSoc >= Math.min(95, state.shedCutoff + 6)) smartShedActive = false;
+      } else {
+        smartShedActive = false;
+      }
+
+      let loadServedW = 0;
+      if (state.bypassMode === "hybrid") {
+        const targetLoad = mainReq + (smartShedActive ? 0 : smartReq);
+        loadServedW = gridOk ? targetLoad : Math.min(targetLoad, invRatedW);
+        if (smartShedActive && smartReq > 0) shedHours += dtHours;
+      } else if (state.bypassMode === "bypass" && gridOk) {
+        loadServedW = mainReq + smartReq;
+      }
+
+      if (state.bypassMode === "hybrid" && !gridOk && state.brkBatt) {
+        if (simSoc <= 10 && pv.actualPowerW < loadServedW) {
+          loadServedW = 0;
+        }
+        const netPvToAc = pv.actualPowerW * 0.96;
+        if (netPvToAc >= loadServedW) {
+          const surplusW = Math.min((pv.actualPowerW - loadServedW / 0.96) * 0.95, maxChgW);
+          simSoc = Math.min(100, simSoc + (surplusW * dtHours / battCapWh) * 100);
+        } else {
+          const battDisW = (loadServedW - netPvToAc) / 0.93;
+          simSoc = Math.max(10, simSoc - (battDisW * dtHours / battCapWh) * 100);
+        }
+      } else if (gridOk && state.brkBatt && simSoc < 100) {
+        const chgW = Math.min(maxChgW, pv.actualPowerW * 0.95 + 2200 * invCount);
+        simSoc = Math.min(100, simSoc + (chgW * dtHours / battCapWh) * 100);
+      }
+
+      totalPvKwh += (pv.actualPowerW / 1000) * dtHours;
+      totalDemandKwh += ((mainReq + smartReq) / 1000) * dtHours;
+      if (simSoc < minSoc) minSoc = simSoc;
+
+      points.push({
+        slot: i,
+        hour,
+        pvKw: pv.actualPowerW / 1000,
+        loadKw: loadServedW / 1000,
+        soc: simSoc,
+        shed: smartShedActive && smartReq > 0
+      });
+    }
+
+    return { points, totalPvKwh, totalDemandKwh, minSoc, shedHours };
+  }
+
+  function renderChart(sim) {
+    const svg = $("chartSvg");
+    const W = 1180, H = 240;
+    const padL = 48, padR = 46, padT = 20, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxKw = state.phase === 1 ? 8 : 14;
+
+    const xOf = (i) => padL + (i / 95) * plotW;
+    const yKw = (kw) => padT + plotH - (Math.min(kw, maxKw) / maxKw) * plotH;
+    const ySoc = (s) => padT + plotH - (s / 100) * plotH;
+
+    let pvPath = "";
+    let loadPath = "";
+    let socPath = "";
+    let shedRects = "";
+
+    sim.points.forEach((pt, idx) => {
+      const x = xOf(idx).toFixed(1);
+      const yp = yKw(pt.pvKw).toFixed(1);
+      const yl = yKw(pt.loadKw).toFixed(1);
+      const ys = ySoc(pt.soc).toFixed(1);
+      pvPath += (idx === 0 ? "M" : "L") + `${x} ${yp} `;
+      loadPath += (idx === 0 ? "M" : "L") + `${x} ${yl} `;
+      socPath += (idx === 0 ? "M" : "L") + `${x} ${ys} `;
+      if (pt.shed) {
+        const wStep = (plotW / 95 + 0.5).toFixed(1);
+        shedRects += `<rect x="${x}" y="${padT}" width="${wStep}" height="${plotH}" fill="var(--smart)" opacity="0.13"/>`;
+      }
+    });
+
+    const pvArea = pvPath + `L ${xOf(95).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xOf(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+    let gridLines = "";
+    for (let t = 0; t <= 4; t++) {
+      const y = (padT + (t / 4) * plotH).toFixed(1);
+      const kwLabel = ((maxKw * (4 - t)) / 4).toFixed(0);
+      const socLabel = (100 * (4 - t)) / 4;
+      gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+      gridLines += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--ink-muted)" font-size="13">${kwLabel}kW</text>`;
+      gridLines += `<text x="${W - padR + 8}" y="${Number(y) + 4}" text-anchor="start" fill="var(--batt)" font-size="13">${socLabel}%</text>`;
+    }
+
+    let xTicks = "";
+    [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((hr) => {
+      const x = padL + (hr / 24) * plotW;
+      const lbl = String(hr).padStart(2, "0") + ":00";
+      xTicks += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--ink-muted)" font-size="13">${lbl}</text>`;
+    });
+
+    const cursorX = xOf(state.slot).toFixed(1);
+
+    svg.innerHTML = `
+      ${gridLines}
+      ${shedRects}
+      <path d="${pvArea}" fill="var(--pv)" opacity="0.16"/>
+      <path d="${pvPath}" fill="none" stroke="var(--pv)" stroke-width="2.2"/>
+      <path d="${loadPath}" fill="none" stroke="var(--smart)" stroke-width="2" stroke-dasharray="5 3"/>
+      <path d="${socPath}" fill="none" stroke="var(--batt)" stroke-width="2.5"/>
+      <line x1="${cursorX}" y1="${padT}" x2="${cursorX}" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="${cursorX}" cy="${ySoc(sim.points[state.slot].soc).toFixed(1)}" r="4" fill="var(--batt)" stroke="var(--surface)" stroke-width="1.5"/>
+      ${xTicks}
+      <g transform="translate(${padL + 6}, ${padT + 14})">
+        <rect x="-4" y="-12" width="330" height="19" rx="4" fill="var(--surface)" opacity="0.88"/>
+        <circle cx="4" cy="-3" r="4" fill="var(--pv)"/><text x="12" y="1" font-size="13" fill="var(--ink)">PV kW</text>
+        <circle cx="68" cy="-3" r="4" fill="var(--smart)"/><text x="76" y="1" font-size="13" fill="var(--ink)">Load kW</text>
+        <circle cx="144" cy="-3" r="4" fill="var(--batt)"/><text x="152" y="1" font-size="13" fill="var(--ink)">SoC %</text>
+        <rect x="208" y="-8" width="12" height="10" fill="var(--smart)" opacity="0.28"/><text x="225" y="1" font-size="13" fill="var(--ink)">Smart Shed</text>
+      </g>
+    `;
+
+    $("sumYield").textContent = sim.totalPvKwh.toFixed(1) + " kWh";
+    $("sumDemand").textContent = sim.totalDemandKwh.toFixed(1) + " kWh";
+    $("sumMinSoc").textContent = Math.round(sim.minSoc) + "%";
+    $("sumShed").textContent = sim.shedHours.toFixed(1) + " h";
+  }
+
+  function renderScheduleTable() {
+    const p2 = state.phase === 2;
+    const arr = ARRAY_PRESETS[state.arrayKey];
+    $("schedSubtitle").textContent = p2
+      ? "Sized for Phase 2 (12kW parallel + 20.48 kWh)"
+      : "Sized for Phase 1 (6kW + 10.24 kWh)";
+
+    const rows = [
+      {
+        circuit: "PV array to DC box to Inverter",
+        cable: p2 && arr.parallel >= 2 ? "2 x 6mm² XLPO PV DC" : "6mm² XLPO Solar DC (red/black)",
+        prot: p2 && arr.parallel >= 2 ? "2 x 32A 500V DC MCB + 2 x Type II 500V DC SPD" : "32A 500V DC MCB + Type II 500V DC SPD",
+        notes: `${arr.label} (${arr.series * arr.vocPanel}V Voc). Keep PV conduits UV-stabilized.`
+      },
+      {
+        circuit: "48V Battery bank to Inverter",
+        cable: p2 ? "2 x 50mm² pure copper flex" : "50mm² pure copper flex (< 2m run)",
+        prot: p2 ? "2 x 200A DC MCCB (or 400A busbar + dual 200A)" : "200A 2-pole DC MCCB isolator",
+        notes: "Use hydraulic-crimped lugs plus RJ45 CAN/RS485 BMS comms cable."
+      },
+      {
+        circuit: "PHED / Gen to Inverter AC IN",
+        cable: p2 ? "16mm² 3-core armoured/NYM" : "10mm² 3-core copper",
+        prot: p2 ? "100A 2P AC MCB + Type II AC SPD + 100A MTS" : "63A 2P AC MCB + Type II AC SPD + 63A MTS",
+        notes: "3-position Manual Transfer Switch isolates inverter during servicing."
+      },
+      {
+        circuit: "Main / Essential AC distribution",
+        cable: "6mm² copper to DB bus",
+        prot: "32A MCB + 30mA Type-A RCBO",
+        notes: "Feeds lighting, fans, Starlink, workstation, fridge and kitchen freezer."
+      },
+      {
+        circuit: "Smart / Secondary AC distribution",
+        cable: "10mm² copper + 4mm² AC radials",
+        prot: p2 ? "63A MCB + 63A NO Contactor" : "40A MCB + 40A NO Contactor",
+        notes: `Driven by IPV-6K48UPRO Smart Port; auto-opens at ${state.shedCutoff}% SoC off-grid.`
+      },
+      {
+        circuit: "Protective Earthing (PE)",
+        cable: "16mm² green/yellow copper",
+        prot: "2.4m pure copper rod + inspection pit",
+        notes: "Bonds PV frames, DC SPD, AC SPD, inverter chassis, battery cabinet, DB (< 5 Ohm)."
+      },
+      {
+        circuit: "Existing Su-Kam 12V + AGM",
+        cable: "Keep on separate 13A plug",
+        prot: "Standalone internal fuse",
+        notes: "Never bond to 48V DC or parallel with hybrid inverter; optional dedicated router UPS."
+      }
+    ];
+
+    $("scheduleBody").innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${r.circuit}</strong></td>
+        <td>${r.cable}</td>
+        <td>${r.prot}</td>
+        <td class="td-muted">${r.notes}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderInspector(snap) {
+    const arr = ARRAY_PRESETS[state.arrayKey];
+    const p2 = state.phase === 2;
+    const specs = {
+      pv: {
+        title: `Rooftop PV Array (${arr.label})`,
+        rows: [
+          ["Configuration", p2 && arr.parallel >= 2 ? "Split 1S6 per inverter MPPT" : `${arr.parallel}P${arr.series}S string`],
+          ["Open circuit (Voc)", `${(arr.series * arr.vocPanel).toFixed(1)} V (500V limit)`],
+          ["MPPT voltage (Vmp)", `${(arr.series * arr.vmpPanel).toFixed(1)} V (85-450V)`],
+          ["Rated Imp", `${(arr.parallel * arr.impPanel).toFixed(1)} A`],
+          ["Cable", p2 && arr.parallel >= 2 ? "2 x 6mm² PV solar DC" : "6mm² PV solar DC"],
+          ["Sizing note", arr.note]
+        ]
+      },
+      dcbox: {
+        title: "DC Protection & Surge Box",
+        rows: [
+          ["DC isolator / MCB", "32A 500V DC non-polarized 2-pole MCB"],
+          ["Surge arrester", "Type II 500V DC SPD (L+, L-, PE)"],
+          ["Current state", state.brkDc ? "Closed (conducting)" : "Open (PV isolated)"],
+          ["Grounding", "16mm² green/yellow PE bond to Earth Bar"],
+          ["Install note", "Mount within 1.5m of inverter PV entry; label live DC hazard."]
+        ]
+      },
+      grid: {
+        title: "PHED Grid / Backup Generator Input",
+        rows: [
+          ["Supply status", state.gridOnline ? "Online (230V AC 50Hz)" : "Outage (Off-grid)"],
+          ["Live draw", `${snap.gridDrawW.toLocaleString()} W`],
+          ["Feeder cable", p2 ? "16mm² 3-core copper" : "10mm² 3-core copper"],
+          ["Gen rule", "Wait 60s generator stabilization before closing changeover."]
+        ]
+      },
+      acbox: {
+        title: "AC Input & Manual Bypass Switch (MTS)",
+        rows: [
+          ["Input breaker", p2 ? "100A 2P AC MCB + Type II AC SPD" : "63A 2P AC MCB + Type II AC SPD"],
+          ["Breaker state", state.brkAcIn ? "Closed" : "Open (Grid isolated)"],
+          ["MTS position", state.bypassMode === "hybrid" ? "Hybrid (Inverter)" : state.bypassMode === "bypass" ? "Grid Direct Bypass" : "All Off"],
+          ["Purpose", "Allows safe inverter swap or maintenance without darkening the apartment."]
+        ]
+      },
+      inverter: {
+        title: p2 ? "2x itel IPV-6K48UPRO (Parallel)" : "itel IPV-6K48UPRO Hybrid Inverter",
+        rows: [
+          ["Continuous / Surge", p2 ? "12,000 W / 24,000 VA (5s)" : "6,000 W / 12,000 VA (5s)"],
+          ["MPPT tracker", p2 ? "2 x 27A MPPT (16,000W max PV)" : "1 x 27A MPPT (8,000W max PV, 500V Voc)"],
+          ["Charge / Discharge", p2 ? "240A max charge / 260A max discharge" : "120A max charge / 130A max discharge"],
+          ["Efficiency", "93% battery mode / 99.9% MPPT tracking"],
+          ["Enclosure", "IP54 dust/splash protected, built-in Wi-Fi, parallel up to 12 units"],
+          ["Dual AC / Smart Port", p2 ? "Main 32A bus + Smart 63A contactor auto-shed" : "Main 32A bus + Smart 40A contactor auto-shed"]
+        ]
+      },
+      mccb: {
+        title: "200A DC Battery MCCB Isolator",
+        rows: [
+          ["Rating", p2 ? "2 x 200A DC MCCB (or 400A fused busbar)" : "200A 2-pole DC MCCB"],
+          ["Breaker state", state.brkBatt ? "Closed (Battery active)" : "Open (Battery isolated)"],
+          ["DC cable", p2 ? "2 x 50mm² copper flex" : "50mm² pure copper flex"],
+          ["Install note", "Use equal-length positive/negative runs under 2m with hydraulic lugs."]
+        ]
+      },
+      battery: {
+        title: p2 ? "2x itel IPL-51200X LiFePO4 (Parallel)" : "itel IPL-51200X Floor-Standing LiFePO4",
+        rows: [
+          ["Energy / Voltage", p2 ? "20.48 kWh (51.2V 400Ah)" : "10.24 kWh (51.2V 200Ah)"],
+          ["Continuous current", p2 ? "400A bank capability" : "200A max charge/discharge"],
+          ["BMS comms", "RJ45 CAN 2.0 / RS485 cable directly to inverter BMS port"],
+          ["Cycle life & warranty", "6,000+ cycles at 80% DoD; 5-yr CarlCare Nigeria warranty"],
+          ["Live state", `${Math.round(state.soc)}% SoC | ${snap.battVolts.toFixed(1)}V | ${snap.battAmps >= 0 ? "+" : ""}${snap.battAmps.toFixed(1)} A`]
+        ]
+      },
+      maindb: {
+        title: "Main / Essential AC Distribution Bus",
+        rows: [
+          ["Protection", "32A 2P MCB + 30mA Type-A RCBO"],
+          ["Breaker state", state.brkMain ? "Closed" : "Open"],
+          ["Connected loads", "Lights/fans (180W), Starlink+PC (260W), Fridge/Freezer (380W)"],
+          ["Wiring warning", "Confirm electrician isolates kitchen microwave socket off this bus onto Smart Bus."]
+        ]
+      },
+      smartdb: {
+        title: "Smart / Secondary AC Distribution Bus",
+        rows: [
+          ["Protection", p2 ? "63A MCB + 63A NO External Contactor" : "40A MCB + 40A NO External Contactor"],
+          ["Contactor state", snap.smartAutoShed ? `Auto-shed OPEN (SoC <= ${state.shedCutoff}%)` : state.brkSmart ? "Closed & Energized" : "Breaker Open"],
+          ["Connected loads", "Master AC, Bedroom 2 AC, Parlour AC, Kitchen Microwave"],
+          ["AC selection rule", "Use Inverter ACs (~850W); fixed-speed ACs (1.8kW, 3.2x surge) trip single 6kW units."]
+        ]
+      },
+      legacy: {
+        title: "Existing 12V Setup (Su-Kam Falcon + AGM)",
+        rows: [
+          ["Hardware", "Su-Kam Falcon 12V UPS + single 12V front-terminal AGM battery"],
+          ["Compatibility", "Not compatible with 48V LiFePO4 or high-voltage solar strings"],
+          ["Recommended use", "Keep physically disconnected; optional standalone UPS for Starlink/router only."]
+        ]
+      },
+      earth: {
+        title: "Earthing & Surge Grounding System",
+        rows: [
+          ["Main conductor", "16mm² green/yellow copper earth cable"],
+          ["Electrode", "2.4m pure copper earth rod in inspection chamber (< 5 Ohm)"],
+          ["Bonded points", "PV aluminum rails, DC SPD, AC SPD, Inverter chassis, Battery cabinet, DB earth bar"],
+          ["Safety note", "Never bond neutral to earth on the inverter AC output side; use true ground rod."]
+        ]
+      }
+    };
+
+    const chosen = specs[state.selectedInspect] || specs.inverter;
+    $("inspTitle").textContent = chosen.title;
+    $("inspBody").innerHTML = chosen.rows.map(([k, v]) => `<div class="insp-cell"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  }
+
+  function setFlow(id, watts, reverse = false) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove("active", "reverse");
+    if (Math.abs(watts) > 10) {
+      const dur = Math.max(0.45, Math.min(2.4, 2400 / Math.abs(watts))).toFixed(2) + "s";
+      el.style.setProperty("--flow-dur", dur);
+      el.classList.add(reverse ? "reverse" : "active");
+    }
+  }
+
+  function updateUI() {
+    const snap = computeInstantSnapshot();
+    const arr = ARRAY_PRESETS[state.arrayKey];
+    const p2 = state.phase === 2;
+
+    const hr = Math.floor(state.slot * 0.25);
+    const min = (state.slot % 4) * 15;
+    $("valTime").textContent = `${String(hr).padStart(2, "0")}:${String(min).padStart(2, "0")} WAT`;
+    $("valSoc").textContent = `${state.soc}%`;
+    $("valShed").textContent = `${state.shedCutoff}%`;
+
+    const acLabel = state.acType === "inverter" ? "850 W inverter AC" : "1,800 W fixed-speed (5.8 kVA surge)";
+    $("subAc1").textContent = acLabel;
+    $("subAc2").textContent = acLabel;
+    $("subAc3").textContent = acLabel;
+
+    const diagStrip = $("diagStrip");
+    if (snap.faultReason) {
+      diagStrip.setAttribute("data-state", "fault");
+      $("diagTitle").textContent = "Protection trip / electrical fault";
+      $("diagDetail").textContent = snap.faultReason;
+    } else if (snap.smartAutoShed) {
+      diagStrip.setAttribute("data-state", "shed");
+      $("diagTitle").textContent = `Smart load bus auto-shed active (SoC ${state.soc}% <= ${state.shedCutoff}% cutoff)`;
+      $("diagDetail").textContent = "External contactor opened to drop ACs & microwave so essential loads survive overnight.";
+    } else if (snap.warnReason) {
+      diagStrip.setAttribute("data-state", "warn");
+      $("diagTitle").textContent = "Operating with sizing / clipping advisory";
+      $("diagDetail").textContent = snap.warnReason;
+    } else {
+      diagStrip.setAttribute("data-state", "ok");
+      $("diagTitle").textContent = "System operating within rated envelope";
+      $("diagDetail").textContent = snap.gridAvailable
+        ? "PHED/Gen AC present: loads supported and battery charging enabled."
+        : "Off-grid hybrid mode active: dual AC buses operating cleanly.";
+    }
+
+    $("mPv").textContent = `${snap.pv.actualPowerW.toLocaleString()} W`;
+    $("mLoad").textContent = `${snap.activeTotalW.toLocaleString()} W`;
+    $("mBatt").textContent = snap.battPowerW === 0
+      ? "0 W"
+      : `${snap.battPowerW > 0 ? "+" : ""}${snap.battPowerW.toLocaleString()} W`;
+    $("mSurge").textContent = `${snap.surgeVA.toLocaleString()} VA`;
+    $("mRuntime").textContent = snap.runtimeText;
+
+    $("svg-pv-model").textContent = arr.label;
+    const topoLabel = p2 && arr.parallel >= 2
+      ? `2 x 1S${arr.series} | ${(arr.series * arr.vocPanel).toFixed(0)}V | ${arr.impPanel}A/MPPT`
+      : `${arr.parallel}P${arr.series}S | ${(arr.series * arr.vocPanel).toFixed(0)}V Voc | ${(arr.parallel * arr.impPanel).toFixed(1)}A`;
+    $("svg-pv-topo").textContent = topoLabel;
+    $("svg-pv-watts").textContent = `${snap.pv.actualPowerW.toLocaleString()} W live`;
+    $("svg-pv-clip").textContent = snap.pv.isCurrentClipped
+      ? `27A clip: -${snap.pv.clippedW.toLocaleString()} W lost`
+      : `MPPT: ${(arr.series * arr.vmpPanel).toFixed(0)}V (85-450V)`;
+    $("svg-pv-clip").setAttribute("fill", snap.pv.isCurrentClipped ? "var(--fault)" : "var(--ink-muted)");
+
+    $("svg-brk-dc-state").textContent = state.brkDc ? "Closed (ON)" : "OPEN (Tripped)";
+    $("svg-brk-dc-state").setAttribute("fill", state.brkDc ? "var(--main)" : "var(--fault)");
+
+    $("svg-brk-acin-state").textContent = state.brkAcIn ? "Closed (ON)" : "OPEN";
+    $("svg-brk-acin-state").setAttribute("fill", state.brkAcIn ? "var(--main)" : "var(--fault)");
+
+    $("svg-mts-state").textContent = state.bypassMode === "hybrid"
+      ? "Hybrid (Inverter)"
+      : state.bypassMode === "bypass"
+      ? "Grid Direct"
+      : "Isolated (OFF)";
+    $("svg-mts-state").setAttribute("fill", state.bypassMode === "off" ? "var(--fault)" : state.bypassMode === "bypass" ? "var(--grid)" : "var(--accent)");
+
+    $("svg-brk-batt-state").textContent = state.brkBatt ? "Closed (ON)" : "OPEN";
+    $("svg-brk-batt-state").setAttribute("fill", state.brkBatt ? "var(--main)" : "var(--fault)");
+
+    $("svg-brk-main-state").textContent = state.brkMain ? "Closed" : "OPEN";
+    $("svg-brk-main-state").setAttribute("fill", state.brkMain ? "var(--main)" : "var(--fault)");
+
+    $("svg-brk-smart-state").textContent = !state.brkSmart ? "OPEN" : snap.smartAutoShed ? "SHED" : "Closed";
+    $("svg-brk-smart-state").setAttribute("fill", (!state.brkSmart || snap.smartAutoShed) ? "var(--fault)" : "var(--main)");
+    $("svg-contactor-state").textContent = snap.smartAutoShed ? "Coil: Cut off" : state.brkSmart ? "Coil: Active" : "MCB Open";
+    $("svg-shed-rule").textContent = `Shed <= ${state.shedCutoff}%`;
+
+    $("svg-grid-status").textContent = state.gridOnline ? "Online (230V 50Hz)" : "Off-grid (Outage)";
+    $("svg-grid-status").setAttribute("fill", state.gridOnline ? "var(--grid)" : "var(--dead)");
+    $("svg-grid-watts").textContent = `${snap.gridDrawW.toLocaleString()} W draw`;
+
+    $("svg-inv-title").textContent = p2 ? "2x itel IPV-6K48UPRO" : "itel IPV-6K48UPRO";
+    $("svg-inv-cap").textContent = p2 ? "Parallel | 12kW | 24kVA surge" : "1 unit | 6.0kW | 12kVA surge";
+    $("svg-inv-mode").textContent = snap.faultReason
+      ? "Mode: FAULT TRIP"
+      : state.bypassMode === "bypass"
+      ? "Mode: Bypassed"
+      : state.bypassMode === "off"
+      ? "Mode: Isolated"
+      : snap.gridAvailable
+      ? "Mode: Grid + Solar"
+      : "Mode: Off-grid";
+    $("svg-inv-mode").setAttribute("fill", snap.faultReason ? "var(--fault)" : "var(--ink)");
+    $("svg-inv-out").textContent = `Output: ${snap.inverterOutW.toLocaleString()} / ${snap.invRatedW.toLocaleString()} W`;
+    $("svg-inv-mppt").textContent = `MPPT: ${snap.pv.actualPowerW.toLocaleString()} W (${p2 ? "2x27A" : "27A max"})`;
+    $("svg-inv-eff").textContent = `Eff: 93% | Surge: ${snap.surgeVA.toLocaleString()} VA`;
+    $("svg-inv-parallel").textContent = p2 ? "Parallel sync + share cables" : "IP54 | Dual AC + Smart port";
+
+    $("svg-batt-title").textContent = p2 ? "2x itel IPL-51200X" : "itel IPL-51200X";
+    $("svg-batt-spec").textContent = p2 ? "20.48 kWh | 51.2V 400Ah LiFePO4" : "10.24 kWh | 51.2V 200Ah LiFePO4";
+    const barW = Math.max(8, Math.round((state.soc / 100) * 230));
+    $("svg-batt-bar").setAttribute("width", String(barW));
+    $("svg-batt-bar").setAttribute("fill", state.soc <= state.shedCutoff ? "var(--smart)" : "var(--batt)");
+    $("svg-batt-soc").textContent = `${state.soc}%`;
+    $("svg-batt-power").textContent = snap.battPowerW > 10
+      ? `Charging: +${snap.battPowerW.toLocaleString()} W (+${snap.battAmps.toFixed(1)} A)`
+      : snap.battPowerW < -10
+      ? `Discharging: ${snap.battPowerW.toLocaleString()} W (${snap.battAmps.toFixed(1)} A)`
+      : "Idle: 0 W (0.0 A)";
+    $("svg-batt-volt").textContent = `Bus: ${snap.battVolts.toFixed(1)} V DC | BMS CAN`;
+    $("svg-batt-max").textContent = p2 ? "400A bank | 5-yr CarlCare" : "200A max | 5-yr CarlCare";
+
+    $("svg-main-total").textContent = `${snap.mainDeliveredW.toLocaleString()} W`;
+    $("svg-main-src").textContent = state.bypassMode === "bypass" ? "From MTS" : "From INV";
+    $("svg-load-lights").textContent = `Lights & fans: ${state.brkMain && state.bypassMode !== "off" ? snap.lightsW : 0} W`;
+    $("svg-load-work").textContent = `Starlink + PC: ${state.brkMain && state.bypassMode !== "off" ? snap.workW : 0} W`;
+    $("svg-load-fridge").textContent = `Fridge + freezer: ${state.brkMain && state.bypassMode !== "off" ? snap.fridgeW : 0} W`;
+
+    $("svg-smart-total").textContent = snap.smartAutoShed ? "0 W (SHED)" : `${snap.smartDeliveredW.toLocaleString()} W`;
+    const smartShowFactor = (state.brkSmart && !snap.smartAutoShed && state.bypassMode !== "off") ? 1 : 0;
+    $("svg-load-ac1").textContent = `Master AC: ${snap.ac1W * smartShowFactor} W`;
+    $("svg-load-ac2").textContent = `Bedroom 2 AC: ${snap.ac2W * smartShowFactor} W`;
+    $("svg-load-ac3").textContent = `Parlour AC: ${snap.ac3W * smartShowFactor} W`;
+    $("svg-load-micro").textContent = `Microwave: ${snap.microW * smartShowFactor} W`;
+    $("svg-ac-mode-note").textContent = state.acType === "inverter" ? "Type: Inverter ACs (1.15x)" : "Type: Fixed-speed (3.2x)";
+
+    $("w-pv-dc-base").setAttribute("stroke", snap.pv.actualPowerW > 0 ? "var(--pv)" : "var(--dead)");
+    $("w-dc-inv-base").setAttribute("stroke", (state.brkDc && snap.pv.actualPowerW > 0) ? "var(--pv)" : "var(--dead)");
+    setFlow("w-pv-dc-flow", snap.pv.actualPowerW);
+    setFlow("w-dc-inv-flow", state.brkDc ? snap.pv.actualPowerW : 0);
+
+    $("w-grid-ac-base").setAttribute("stroke", state.gridOnline ? "var(--grid)" : "var(--dead)");
+    $("w-ac-inv-base").setAttribute("stroke", (snap.gridAvailable && state.bypassMode === "hybrid") ? "var(--grid)" : "var(--dead)");
+    setFlow("w-grid-ac-flow", snap.gridDrawW);
+    setFlow("w-ac-inv-flow", state.bypassMode === "hybrid" ? snap.gridDrawW : 0);
+
+    const bypassActive = state.bypassMode === "bypass" && snap.gridAvailable;
+    $("w-bypass-base").setAttribute("stroke", bypassActive ? "var(--grid)" : "var(--dead)");
+    $("dot-bypass-out").setAttribute("fill", bypassActive ? "var(--grid)" : "var(--dead)");
+    setFlow("w-bypass-flow", bypassActive ? snap.activeTotalW : 0);
+
+    $("w-inv-mccb-base").setAttribute("stroke", state.brkBatt ? "var(--batt)" : "var(--dead)");
+    $("w-mccb-batt-base").setAttribute("stroke", state.brkBatt ? "var(--batt)" : "var(--dead)");
+    setFlow("w-batt-flow", state.brkBatt ? snap.battPowerW : 0, snap.battPowerW < 0);
+
+    const invMainActive = state.bypassMode === "hybrid" && state.brkMain && !snap.faultReason && snap.mainDeliveredW > 0;
+    $("w-inv-main-base").setAttribute("stroke", invMainActive ? "var(--main)" : "var(--dead)");
+    setFlow("w-inv-main-flow", invMainActive ? snap.mainDeliveredW : 0);
+
+    const invSmartActive = state.bypassMode === "hybrid" && state.brkSmart && !snap.smartAutoShed && !snap.faultReason && snap.smartDeliveredW > 0;
+    $("w-inv-smart-base").setAttribute("stroke", invSmartActive ? "var(--smart)" : "var(--dead)");
+    setFlow("w-inv-smart-flow", invSmartActive ? snap.smartDeliveredW : 0);
+
+    document.querySelectorAll(".node-box").forEach((el) => {
+      el.classList.toggle("selected", el.getAttribute("data-inspect") === state.selectedInspect);
+    });
+
+    const sim = run24hSimulation();
+    renderChart(sim);
+    renderScheduleTable();
+    renderInspector(snap);
+    renderCostAndRoi();
+  }
+
+  document.querySelectorAll('input[name="phase"]').forEach((r) => {
+    r.addEventListener("change", (e) => {
+      state.phase = Number(e.target.value);
+      updateUI();
+    });
+  });
+
+  $("themeToggle").addEventListener("change", (e) => {
+    state.theme = e.target.checked ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    $("themeLabel").textContent = state.theme === "dark" ? "Dark blueprint" : "Light draft";
+    updateUI();
+  });
+
+  $("timeSlider").addEventListener("input", (e) => {
+    state.slot = Number(e.target.value);
+    updateUI();
+  });
+
+  $("btnPlay").addEventListener("click", () => {
+    state.playing = !state.playing;
+    $("btnPlay").textContent = state.playing ? "Pause" : "Play 24h";
+    if (state.playing) {
+      playTimer = setInterval(() => {
+        state.slot = (state.slot + 1) % 96;
+        $("timeSlider").value = String(state.slot);
+        updateUI();
+      }, 220);
+    } else {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+  });
+
+  $("weatherSelect").addEventListener("change", (e) => { state.weather = e.target.value; updateUI(); });
+  $("chkGrid").addEventListener("change", (e) => { state.gridOnline = e.target.checked; updateUI(); });
+  $("bypassSelect").addEventListener("change", (e) => { state.bypassMode = e.target.value; updateUI(); });
+  $("arraySelect").addEventListener("change", (e) => { state.arrayKey = e.target.value; updateUI(); });
+  $("socSlider").addEventListener("input", (e) => { state.soc = Number(e.target.value); updateUI(); });
+  $("shedSlider").addEventListener("input", (e) => { state.shedCutoff = Number(e.target.value); updateUI(); });
+
+  $("chkLights").addEventListener("change", (e) => { state.lights = e.target.checked; updateUI(); });
+  $("chkWork").addEventListener("change", (e) => { state.work = e.target.checked; updateUI(); });
+  $("chkFridge").addEventListener("change", (e) => { state.fridge = e.target.checked; updateUI(); });
+  document.querySelectorAll('input[name="actype"]').forEach((r) => {
+    r.addEventListener("change", (e) => { state.acType = e.target.value; updateUI(); });
+  });
+  $("chkAc1").addEventListener("change", (e) => { state.ac1 = e.target.checked; updateUI(); });
+  $("chkAc2").addEventListener("change", (e) => { state.ac2 = e.target.checked; updateUI(); });
+  $("chkAc3").addEventListener("change", (e) => { state.ac3 = e.target.checked; updateUI(); });
+  $("chkMicro").addEventListener("change", (e) => { state.micro = e.target.checked; updateUI(); });
+
+  document.querySelectorAll("[data-breaker]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = el.getAttribute("data-breaker");
+      if (b === "dc") { state.brkDc = !state.brkDc; state.selectedInspect = "dcbox"; }
+      else if (b === "acin") { state.brkAcIn = !state.brkAcIn; state.selectedInspect = "acbox"; }
+      else if (b === "mts") {
+        const order = ["hybrid", "bypass", "off"];
+        state.bypassMode = order[(order.indexOf(state.bypassMode) + 1) % order.length];
+        $("bypassSelect").value = state.bypassMode;
+        state.selectedInspect = "acbox";
+      }
+      else if (b === "batt") { state.brkBatt = !state.brkBatt; state.selectedInspect = "mccb"; }
+      else if (b === "main") { state.brkMain = !state.brkMain; state.selectedInspect = "maindb"; }
+      else if (b === "smart") { state.brkSmart = !state.brkSmart; state.selectedInspect = "smartdb"; }
+      updateUI();
+    });
+  });
+
+  document.querySelectorAll("[data-inspect]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.selectedInspect = el.getAttribute("data-inspect");
+      updateUI();
+    });
+  });
+
+  $("chartSvg").addEventListener("click", (e) => {
+    const rect = $("chartSvg").getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * 1180;
+    const padL = 48, padR = 46;
+    const frac = Math.max(0, Math.min(1, (xSvg - padL) / (1180 - padL - padR)));
+    state.slot = Math.round(frac * 95);
+    $("timeSlider").value = String(state.slot);
+    updateUI();
+  });
+
+  const GLOSSARY_ITEMS = [
+    {
+      sym: "V",
+      name: "Volt (electrical pressure)",
+      cat: "units",
+      def: "Measures electrical potential difference, similar to water pressure pushing charge along a wire.",
+      ctx: "Battery banks run around 48-53.6 V DC, rooftop strings run near 334-400 V DC, and home AC sockets deliver 230 V AC."
+    },
+    {
+      sym: "A / mA",
+      name: "Ampere & Milliampere (current)",
+      cat: "units",
+      def: "Measures the rate of electric charge flowing through a wire each second (1 A = 1,000 mA).",
+      ctx: "PV MPPT accepts up to 27 A, battery cables handle 120-200 A DC, and the 30 mA RCBO trips instantly on tiny earth leaks."
+    },
+    {
+      sym: "W / kW",
+      name: "Watt & Kilowatt (real power)",
+      cat: "units",
+      def: "Measures how fast energy is delivered or used right now (Power = Volts x Amps; 1 kW = 1,000 W).",
+      ctx: "One itel IPV-6K48UPRO delivers up to 6,000 W (6 kW) continuously; two units in Phase 2 provide 12,000 W (12 kW)."
+    },
+    {
+      sym: "kWp",
+      name: "Kilowatt-peak (solar array rating)",
+      cat: "units",
+      def: "Rated maximum power output of solar panels under standard factory sunlight (1,000 W/m² at 25 deg C).",
+      ctx: "Eight 550 W panels equal 4.40 kWp; real afternoon output in Port Harcourt heat is typically 55-75% of kWp."
+    },
+    {
+      sym: "Wh / kWh",
+      name: "Watt-hour & Kilowatt-hour (energy)",
+      cat: "units",
+      def: "Measures total energy stored or consumed over time (Energy = Watts x Hours; 1 kWh = 1,000 Wh).",
+      ctx: "One itel IPL-51200X holds 10.24 kWh; running a 1,000 W load for 3 hours uses 3.0 kWh of battery energy."
+    },
+    {
+      sym: "Ah",
+      name: "Ampere-hour (battery charge capacity)",
+      cat: "units",
+      def: "Measures total electric charge a battery stores when paired with a rated voltage (Wh = Volts x Ah).",
+      ctx: "The itel IPL-51200X is rated 51.2 V x 200 Ah = 10,240 Wh (10.24 kWh); Phase 2 adds a second cabinet for 400 Ah."
+    },
+    {
+      sym: "VA / kVA",
+      name: "Volt-ampere & Kilovolt-ampere (apparent power)",
+      cat: "units",
+      def: "Total Volts x Amps drawn, including reactive surge power needed to magnetize compressor and pump motors.",
+      ctx: "Each 6 kW inverter allows a 5-second startup surge of 12,000 VA (12 kVA) so fixed-speed ACs or fridges can kick on."
+    },
+    {
+      sym: "Hz",
+      name: "Hertz (alternating frequency)",
+      cat: "units",
+      def: "Cycles per second for alternating current reversing direction; Nigeria's mains standard is 50 Hz.",
+      ctx: "The inverter locks Main and Smart buses cleanly to 230 V, 50 Hz even when PHED utility supply fails or drifts."
+    },
+    {
+      sym: "mm²",
+      name: "Square millimetre (conductor area)",
+      cat: "units",
+      def: "Cross-sectional area of the copper core inside a cable; thicker copper carries higher Amps without overheating.",
+      ctx: "High-voltage PV uses 6mm², AC mains use 6-10mm², and high-current 48V battery runs demand thick 50mm² copper flex."
+    },
+    {
+      sym: "Ohm",
+      name: "Ohm (electrical resistance)",
+      cat: "units",
+      def: "Measures opposition to electric current flow; lower resistance in joints and earth rods cuts heat and shock hazard.",
+      ctx: "The 2.4m copper earth rod targets under 5 Ohm to soil so fault currents and SPD lightning surges drain away safely."
+    },
+    {
+      sym: "h / s",
+      name: "Hours & Seconds (duration)",
+      cat: "units",
+      def: "Time units used for battery runtime estimates (h) and short overload surge windows (s).",
+      ctx: "Shows estimated hours before battery reaches 10% reserve, plus the inverter's 5s (12 kVA) surge tolerance."
+    },
+    {
+      sym: "%",
+      name: "Percentage (ratios & charge state)",
+      cat: "units",
+      def: "Expresses proportions out of 100 for remaining battery charge (SoC), allowed depletion (DoD), and conversion efficiency.",
+      ctx: "Defaults show 70% battery SoC, 40% Smart-bus auto-shed threshold, and 93% DC-to-AC inverter efficiency."
+    },
+    {
+      sym: "PV",
+      name: "Photovoltaic (solar panels)",
+      cat: "solar",
+      def: "Semiconductor cells that convert sunlight directly into Direct Current (DC) electricity via the photovoltaic effect.",
+      ctx: "Your rooftop 550 W M10 or 600 W G12 panels wired into the DC protection box and inverter MPPT input."
+    },
+    {
+      sym: "MPPT",
+      name: "Maximum Power Point Tracker",
+      cat: "solar",
+      def: "Smart DC-to-DC converter inside the inverter that continuously adjusts panel voltage to harvest maximum wattage.",
+      ctx: "The IPV-6K48UPRO has 1 MPPT rated 85-450 V DC and strictly 27 A max usable current (2x parallel inverters give 2 MPPTs)."
+    },
+    {
+      sym: "Voc",
+      name: "Open-Circuit Voltage",
+      cat: "solar",
+      def: "Highest DC voltage a solar string produces when disconnected with zero load flowing, peaking in cool bright morning sun.",
+      ctx: "Total string Voc must stay well under the inverter's 500 V ceiling (8 x 550 W in series equals 396 V Voc, safely inside)."
+    },
+    {
+      sym: "Vmp",
+      name: "Voltage at Maximum Power",
+      cat: "solar",
+      def: "Working DC voltage of solar panels while delivering full rated power to the MPPT tracker under load.",
+      ctx: "Eight 550 W panels operate around 333.6 V DC, comfortably centered inside the inverter's 85-450 V MPPT tracking window."
+    },
+    {
+      sym: "Imp",
+      name: "Current at Maximum Power",
+      cat: "solar",
+      def: "Peak DC Amperes flowing from a solar panel or string when operating at its maximum power point.",
+      ctx: "M10 550 W panels run ~13.2 A (so two parallel strings = 26.4 A <= 27 A); G12 600 W panels run ~17.5 A (two parallel = 35 A, clipped)."
+    },
+    {
+      sym: "1S8 / 2P6S",
+      name: "Series & Parallel string notation",
+      cat: "solar",
+      def: "S means panels wired end-to-end (Volts add up); P means equal strings joined side-by-side (Amps add up).",
+      ctx: "1S8 connects 8 panels in one series loop (396 V, 13.2 A); 2P6S puts two 6-panel loops in parallel (297 V, 26.4 A)."
+    },
+    {
+      sym: "PSH",
+      name: "Peak Sun Hours",
+      cat: "solar",
+      def: "Equivalent hours per day of full 1,000 W/m² noon-strength sunlight after summing weak morning and late afternoon sun.",
+      ctx: "Models Port Harcourt seasons: 4.7 PSH clear Harmattan, 3.8 PSH typical partly cloudy, and 1.9 PSH heavy rainy overcast."
+    },
+    {
+      sym: "M10 / G12",
+      name: "Solar wafer size families",
+      cat: "solar",
+      def: "Industry silicon cell sizes: M10 cells (182mm) give higher voltage/lower Amps; G12 cells (210mm) push ~17.5 A at lower voltage.",
+      ctx: "Two parallel strings of M10 550 W panels fit within the 27 A MPPT limit, whereas two parallel G12 600 W strings trigger clipping."
+    },
+    {
+      sym: "XLPO / UV",
+      name: "Cross-linked polyolefin outdoor insulation",
+      cat: "solar",
+      def: "Heat- and ultraviolet-resistant double-layer jacket engineered for exposed rooftop DC solar cables over 20+ years.",
+      ctx: "Used for the 6mm² red/black PV homerun cables inside UV-stabilized conduits from roof to DC protection box."
+    },
+    {
+      sym: "DC / AC",
+      name: "Direct Current vs Alternating Current",
+      cat: "battery",
+      def: "DC flows steadily in one direction (panels and batteries); AC reverses smoothly 50 times per second for mains appliances.",
+      ctx: "PV strings (~334 V DC) and the battery (51.2 V DC) sit on DC buses; the inverter converts between 48 V DC and 230 V AC."
+    },
+    {
+      sym: "LiFePO4",
+      name: "Lithium Iron Phosphate chemistry",
+      cat: "battery",
+      def: "Thermally stable lithium battery chemistry offering long cycle life (6,000-8,000 cycles) and flat discharge voltage.",
+      ctx: "The 51.2 V 200 Ah itel IPL-51200X delivers 10.24 kWh with safe deep cycling; incompatible with older 12 V lead-acid wiring."
+    },
+    {
+      sym: "SoC",
+      name: "State of Charge",
+      cat: "battery",
+      def: "Remaining energy in the battery as a percentage of full capacity, like a fuel gauge from 0% empty to 100% full.",
+      ctx: "Drives the live bar on the IPL-51200X node and triggers Smart AC bus load shedding at your chosen cutoff (default 40%)."
+    },
+    {
+      sym: "DoD",
+      name: "Depth of Discharge",
+      cat: "battery",
+      def: "Percentage of total battery energy withdrawn from full; retaining a 10-20% floor extends LiFePO4 lifespan.",
+      ctx: "This battery supports 80% regular DoD; the simulator stops off-grid discharge at 10% minimum reserve to protect the cells."
+    },
+    {
+      sym: "BMS",
+      name: "Battery Management System",
+      cat: "battery",
+      def: "Electronic brain inside the lithium cabinet monitoring every cell's voltage, current, and temperature to prevent overcharge.",
+      ctx: "Limits IPL-51200X to 200 A charge/discharge and commands the inverter to throttle current before cells hit high/low cutoffs."
+    },
+    {
+      sym: "CAN / RS485 / RJ45",
+      name: "BMS digital communications link",
+      cat: "battery",
+      def: "CAN 2.0 and RS485 are rugged data protocols carried over standard RJ45 network-style plugs for closed-loop control.",
+      ctx: "Links the IPL-51200X directly to the IPV-6K48UPRO so the inverter reads true BMS State of Charge instead of guessing voltage."
+    },
+    {
+      sym: "AGM",
+      name: "Absorbed Glass Mat lead-acid battery",
+      cat: "battery",
+      def: "Sealed 12 V lead-acid battery chemistry using different charging voltages and slower discharge rates than 51.2 V LiFePO4.",
+      ctx: "Your existing 12 V front-terminal AGM battery on the Su-Kam Falcon UPS must remain physically isolated from the 48 V bus."
+    },
+    {
+      sym: "UPS",
+      name: "Uninterruptible Power Supply",
+      cat: "battery",
+      def: "Backup power unit keeping critical electronics online during grid outages without a reboot.",
+      ctx: "Your standalone Su-Kam Falcon 12 V UPS can stay on a regular wall socket strictly as a dedicated Starlink/router buffer."
+    },
+    {
+      sym: "IP54",
+      name: "Ingress Protection rating (dust & splash)",
+      cat: "battery",
+      def: "International enclosure rating: 5 means protected against harmful dust ingress; 4 means protected against splashing water.",
+      ctx: "IPV-6K48UPRO carries IP54 protection, suited to humid tropical utility spaces when shielded from direct rain and salt spray."
+    },
+    {
+      sym: "INV / Eff / Chg / Disch",
+      name: "Inverter & conversion shorthand",
+      cat: "battery",
+      def: "Diagram abbreviations: INV = Hybrid Inverter, Eff = conversion Efficiency (~93%), Chg = Charging Amps, Disch = Discharging Amps.",
+      ctx: "Because Eff is 93%, pulling 1,000 W AC on appliances draws ~1,075 W from the 48 V battery due to heat conversion loss."
+    },
+    {
+      sym: "MCB",
+      name: "Miniature Circuit Breaker",
+      cat: "safety",
+      def: "Automatic resettable safety switch protecting cables against overloads and short circuits.",
+      ctx: "Used for the 32 A DC PV isolator, 63 A AC input breaker, 32 A Main bus breaker, and 40 A Smart bus breaker."
+    },
+    {
+      sym: "MCCB",
+      name: "Moulded Case Circuit Breaker",
+      cat: "safety",
+      def: "Heavy-duty high-fault-current breaker designed for large DC battery currents that ordinary miniature breakers cannot interrupt.",
+      ctx: "The 200 A 2-pole DC MCCB on the 50mm² link lets installers isolate the IPL-51200X safely during servicing or short-circuit faults."
+    },
+    {
+      sym: "RCBO",
+      name: "Residual Current Breaker with Overcurrent",
+      cat: "safety",
+      def: "Combines overload tripping (MCB) with 30 mA earth-leakage shock detection, cutting power in milliseconds if current leaks through skin.",
+      ctx: "Installed on the Main/essential AC bus (32 A + 30 mA RCBO) to protect lights, kitchen outlets, and workstation equipment."
+    },
+    {
+      sym: "SPD (Type II)",
+      name: "Surge Protection Device",
+      cat: "safety",
+      def: "Fast-acting lightning/grid voltage arrester that shunts sudden high-voltage spikes straight into the earth rod before electronics fry.",
+      ctx: "Fitted on both the 500 V DC solar input box and the 230 V AC input box, bonded to the 16mm² Protective Earth bar."
+    },
+    {
+      sym: "MTS",
+      name: "Manual Transfer / Bypass Switch",
+      cat: "safety",
+      def: "Three-position mechanical selector switch (Inverter / Off / Grid Direct) letting the apartment bypass the inverter during maintenance.",
+      ctx: "Wait-free failover: switching MTS to Grid Direct feeds Main and Smart DBs directly from PHED/generator while shutting inverter outputs off."
+    },
+    {
+      sym: "NO Contactor",
+      name: "Normally Open heavy-duty relay",
+      cat: "safety",
+      def: "Electrically held power switch that stays open unless energized by the inverter's Smart port signal coil.",
+      ctx: "Drives the Smart/secondary AC bus (40 A contactor) so heavy ACs automatically drop off cleanly when off-grid battery hits shed SoC."
+    },
+    {
+      sym: "2P",
+      name: "Two-pole simultaneous disconnect",
+      cat: "safety",
+      def: "Dual-ganged breaker cutting both Live + Neutral (on AC) or Positive + Negative (on DC) with one handle flip.",
+      ctx: "Ensures zero lingering voltage on either conductor when servicing the 48 V battery MCCB or 230 V PHED/generator AC input."
+    },
+    {
+      sym: "DB",
+      name: "Distribution Board (breaker box)",
+      cat: "safety",
+      def: "Central apartment panel splitting incoming AC power into protected room circuits for lights, sockets, kitchen, and air conditioners.",
+      ctx: "Separated into two clean buses: Main DB (essential 24h circuits) and Smart DB (high-draw ACs and microwave)."
+    },
+    {
+      sym: "PE",
+      name: "Protective Earth (grounding network)",
+      cat: "safety",
+      def: "Dedicated low-resistance green/yellow safety wire bonding metal frames and SPDs to the soil via a copper earth rod.",
+      ctx: "16mm² PE bus ties rooftop frames, SPDs, inverter chassis, battery cabinet, and DB earth bars to one 2.4m rod (< 5 Ohm)."
+    },
+    {
+      sym: "PHED",
+      name: "Port Harcourt Electricity Distribution",
+      cat: "safety",
+      def: "Regional grid electricity utility supplying 230 V 50 Hz mains power (or backup site generator input via changeover).",
+      ctx: "When online, feeds the inverter AC input to power house loads and charge the battery, or powers the building via MTS bypass."
+    },
+    {
+      sym: "WAT",
+      name: "West Africa Time (UTC+1)",
+      cat: "safety",
+      def: "Local solar clock time zone used in Nigeria, setting sunrise near 06:15, peak solar noon around 12:30, and sunset near 18:30.",
+      ctx: "Governs the Time of Day slider and the 24-hour energy forecast timeline."
+    }
+  ];
+
+  const glossaryState = { cat: "all", query: "" };
+
+  function renderGlossary() {
+    const grid = $("glossaryGrid");
+    const countEl = $("glossaryCount");
+    if (!grid || !countEl) return;
+
+    const q = glossaryState.query.trim().toLowerCase();
+    const filtered = GLOSSARY_ITEMS.filter((item) => {
+      if (glossaryState.cat !== "all" && item.cat !== glossaryState.cat) return false;
+      if (!q) return true;
+      return (
+        item.sym.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.def.toLowerCase().includes(q) ||
+        item.ctx.toLowerCase().includes(q)
+      );
+    });
+
+    grid.textContent = "";
+    countEl.textContent = `Showing ${filtered.length} of ${GLOSSARY_ITEMS.length} terms`;
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "glossary-empty";
+      empty.textContent = "No matching abbreviation or unit found. Clear the filter or switch to All.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "glossary-card";
+
+      const head = document.createElement("div");
+      head.className = "glossary-head";
+
+      const sym = document.createElement("span");
+      sym.className = "glossary-sym";
+      sym.textContent = item.sym;
+
+      const name = document.createElement("span");
+      name.className = "glossary-name";
+      name.textContent = item.name;
+
+      const def = document.createElement("p");
+      def.className = "glossary-def";
+      def.textContent = item.def;
+
+      const ctx = document.createElement("p");
+      ctx.className = "glossary-ctx";
+      ctx.textContent = item.ctx;
+
+      head.appendChild(sym);
+      head.appendChild(name);
+      card.appendChild(head);
+      card.appendChild(def);
+      card.appendChild(ctx);
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('input[name="glossaryCat"]').forEach((r) => {
+    r.addEventListener("change", (e) => {
+      glossaryState.cat = e.target.value;
+      renderGlossary();
+    });
+  });
+
+  $("glossarySearch").addEventListener("input", (e) => {
+    glossaryState.query = e.target.value;
+    renderGlossary();
+  });
+
+  const costState = {
+    priceInv: 620000,
+    priceBatt: 1980000,
+    pricePanel550: 145000,
+    pricePanel600: 160000,
+    priceBosP1: 520000,
+    priceInstallP1: 260000,
+    fuelPrice: 1200,
+    genHours: 6,
+    genMaintMo: 25000,
+    phedOffsetMo: 45000,
+    energyInflation: 12,
+    solarOmYr: 60000,
+    presetKey: "typical"
+  };
+
+  const ROI_PRESETS = {
+    light: { genHours: 3, genMaintMo: 15000, phedOffsetMo: 35000 },
+    typical: { genHours: 6, genMaintMo: 25000, phedOffsetMo: 45000 },
+    heavy: { genHours: 8, genMaintMo: 35000, phedOffsetMo: 45000 },
+    grid: { genHours: 0, genMaintMo: 0, phedOffsetMo: 125000 }
+  };
+
+  function fmtNaira(n) {
+    const sign = n < 0 ? "-" : "";
+    return sign + "₦" + Math.round(Math.abs(n)).toLocaleString("en-US");
+  }
+
+  function fmtCompactNaira(n) {
+    const sign = n < 0 ? "-" : "";
+    const abs = Math.abs(n);
+    if (abs >= 1e6) return sign + "₦" + (abs / 1e6).toFixed(abs >= 1e7 ? 1 : 2) + "M";
+    if (abs >= 1e3) return sign + "₦" + Math.round(abs / 1e3) + "k";
+    return sign + "₦" + Math.round(abs);
+  }
+
+  function renderCostAndRoi() {
+    const p2 = state.phase === 2;
+    const arr = ARRAY_PRESETS[state.arrayKey];
+    const is600 = arr.panelW >= 600;
+    const invQty = p2 ? 2 : 1;
+    const battQty = p2 ? 2 : 1;
+    const panelQty = arr.count;
+    const panelUnit = is600 ? costState.pricePanel600 : costState.pricePanel550;
+
+    if (document.activeElement !== $("bomPanelPrice")) {
+      $("bomPanelPrice").value = String(panelUnit);
+    }
+
+    const bosCost = p2
+      ? (costState.priceBosP1 + 280000)
+      : (arr.parallel >= 2 ? costState.priceBosP1 + 100000 : costState.priceBosP1);
+    const instCost = p2 ? (costState.priceInstallP1 + 140000) : costState.priceInstallP1;
+    const invSub = invQty * costState.priceInv;
+    const battSub = battQty * costState.priceBatt;
+    const panelSub = panelQty * panelUnit;
+    const activeCapex = invSub + battSub + panelSub + bosCost + instCost;
+
+    $("costRoiSubtitle").textContent = p2
+      ? `Nigeria 2026 NGN market baseline for Phase 2 (12kW parallel + 20.48 kWh, ${arr.label}). Edit unit prices or fuel inputs below to model custom quotes.`
+      : `Nigeria 2026 NGN market baseline for Phase 1 (6kW + 10.24 kWh, ${arr.label}). Edit unit prices or fuel inputs below to model custom quotes.`;
+
+    $("bomInvQty").textContent = `${invQty} ${invQty === 1 ? "unit" : "units"}`;
+    $("bomInvSub").textContent = fmtNaira(invSub);
+    $("bomBattQty").textContent = `${battQty} ${battQty === 1 ? "unit" : "units"}`;
+    $("bomBattSub").textContent = fmtNaira(battSub);
+    $("bomPanelLabel").textContent = is600 ? "600W G12 Solar Panels" : "550W M10 Solar Panels";
+    $("bomPanelMeta").textContent = `${arr.parallel}P${arr.series}S (${((arr.count * arr.panelW) / 1000).toFixed(2)} kWp active array)`;
+    $("bomPanelQty").textContent = `${panelQty} pcs`;
+    $("bomPanelSub").textContent = fmtNaira(panelSub);
+    $("bomBosQty").textContent = p2 ? "Phase 2 lot" : "Phase 1 lot";
+    $("bomBosNote").textContent = p2
+      ? "Dual PV SPDs/MCBs, dual 200A MCCBs, parallel comms, 16mm² AC/PE, 100A MTS"
+      : "SPDs, MCBs, 200A MCCB, 50mm²/16mm² PE, 63A MTS, 40A contactor";
+    $("bomBosSub").textContent = fmtNaira(bosCost);
+    $("bomInstQty").textContent = p2 ? "Phase 2 scope" : "Phase 1 scope";
+    $("bomInstNote").textContent = p2
+      ? "Expanded roof racking, dual inverter mounting, cabling & commissioning"
+      : "Roof mounts, DC/AC trunking, copper earth pit & commissioning";
+    $("bomInstSub").textContent = fmtNaira(instCost);
+    $("bomTotalCapex").textContent = fmtNaira(activeCapex);
+
+    const tier1 = costState.priceInv + costState.priceBatt + 8 * costState.pricePanel550 + costState.priceBosP1 + costState.priceInstallP1;
+    const tier15 = costState.priceInv + costState.priceBatt + 12 * costState.pricePanel550 + costState.priceBosP1 + 100000 + costState.priceInstallP1;
+    const tier2 = 2 * costState.priceInv + 2 * costState.priceBatt + 12 * costState.pricePanel550 + (costState.priceBosP1 + 280000) + (costState.priceInstallP1 + 140000);
+
+    $("tierPrice1").textContent = fmtNaira(tier1);
+    $("tierPrice15").textContent = fmtNaira(tier15);
+    $("tierPrice2").textContent = fmtNaira(tier2);
+    $("tierMeta15").textContent = `Add 4x 550W panels (+${fmtCompactNaira(tier15 - tier1)}) to reach 2P6S (6.60 kWp, 26.4A <= 27A MPPT) for rainy season yield.`;
+    $("tierMeta2").textContent = `Upgrade (+${fmtCompactNaira(tier2 - tier15)} over Phase 1.5) to 2x parallel 6kW (12kW / 24kVA), 20.48 kWh & 2 MPPTs for multiple ACs.`;
+
+    $("tierCard1").classList.toggle("active", !p2 && state.arrayKey === "8x550");
+    $("tierCard15").classList.toggle("active", !p2 && state.arrayKey === "12x550");
+    $("tierCard2").classList.toggle("active", p2);
+
+    const yr1Fuel = costState.fuelPrice * 1.3 * costState.genHours * 30 * 12;
+    const yr1Gross = yr1Fuel + (costState.genMaintMo + costState.phedOffsetMo) * 12;
+
+    const rows = [];
+    let cumAvoided = 0;
+    let cumOperatingNet = 0;
+    let paybackMonths = null;
+    let prevNetPosition = -activeCapex;
+
+    for (let y = 1; y <= 10; y++) {
+      const yrGross = yr1Gross * Math.pow(1 + costState.energyInflation / 100, y - 1);
+      const yrNet = yrGross - costState.solarOmYr;
+      cumAvoided += yrGross;
+      cumOperatingNet += yrNet;
+      const netPosition = cumOperatingNet - activeCapex;
+
+      if (paybackMonths === null && netPosition >= 0 && yrNet > 0) {
+        const frac = Math.max(0, Math.min(1, Math.abs(prevNetPosition) / yrNet));
+        paybackMonths = (y - 1) * 12 + frac * 12;
+      }
+      prevNetPosition = netPosition;
+      rows.push({ year: y, yrNet, cumAvoided, netPosition });
+    }
+
+    const yr1 = rows[0];
+    const yr10 = rows[9];
+
+    $("roiCapex").textContent = fmtNaira(activeCapex);
+    $("roiCapexSub").textContent = p2 ? "Phase 2 Dual-Bus (12kW + 20.48 kWh)" : `Phase 1 (6kW + 10.24 kWh, ${arr.label})`;
+    $("roiYr1").textContent = fmtNaira(yr1.yrNet);
+    $("roiYr1Sub").textContent = `~${fmtNaira(yr1.yrNet / 12)} / month net`;
+
+    if (yr1.yrNet <= 0) {
+      $("roiPayback").textContent = "N/A";
+      $("roiPaybackSub").textContent = "Savings <= O&M reserve";
+    } else if (paybackMonths === null) {
+      $("roiPayback").textContent = "> 10 yrs";
+      $("roiPaybackSub").textContent = "Exceeds 10-year window";
+    } else {
+      const yrs = paybackMonths / 12;
+      $("roiPayback").textContent = `${yrs.toFixed(1)} yrs`;
+      $("roiPaybackSub").textContent = `~${Math.round(paybackMonths)} months to break-even`;
+    }
+
+    $("roi10Yr").textContent = fmtNaira(yr10.netPosition);
+    $("roi10Yr").style.color = yr10.netPosition >= 0 ? "var(--main)" : "var(--smart)";
+    $("roi10YrSub").textContent = `Cumulative avoided ${fmtCompactNaira(yr10.cumAvoided)} less CAPEX & O&M`;
+
+    const svg = $("roiChartSvg");
+    const W = 640, H = 224;
+    const padL = 70, padR = 16, padT = 32, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxPos = Math.max(1000000, ...rows.map((r) => r.netPosition));
+    const minNeg = Math.min(-activeCapex, ...rows.map((r) => r.netPosition), 0);
+    const span = Math.max(1, maxPos - minNeg);
+    const yVal = (v) => padT + ((maxPos - v) / span) * plotH;
+    const yZero = yVal(0);
+
+    let yTicks = "";
+    [minNeg, 0, maxPos * 0.5, maxPos].forEach((val) => {
+      const y = yVal(val);
+      const isZero = Math.abs(val) < 1;
+      const isMin = Math.abs(val - minNeg) < 1 && !isZero;
+      if (isMin && Math.abs(y - yZero) < 18) return;
+      yTicks += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${isZero ? "var(--ink)" : "var(--border)"}" stroke-width="${isZero ? "1.4" : "1"}" stroke-dasharray="${isZero ? "4 3" : ""}"/>`;
+      yTicks += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${isZero ? "var(--ink)" : "var(--ink-muted)"}" font-size="13">${fmtCompactNaira(val)}</text>`;
+    });
+
+    const stepW = plotW / rows.length;
+    const barW = Math.max(22, Math.floor(stepW * 0.58));
+    let bars = "";
+    rows.forEach((r, idx) => {
+      const cx = padL + (idx + 0.5) * stepW;
+      const x = cx - barW / 2;
+      const yTop = Math.min(yZero, yVal(r.netPosition));
+      const barH = Math.max(2, Math.abs(yVal(r.netPosition) - yZero));
+      const fill = r.netPosition >= 0 ? "var(--main)" : "var(--smart)";
+      const op = r.netPosition >= 0 ? "0.86" : "0.78";
+      bars += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" rx="3" fill="${fill}" opacity="${op}"/>`;
+      bars += `<text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="var(--ink-muted)" font-size="13">Y${r.year}</text>`;
+    });
+
+    svg.innerHTML = `
+      ${yTicks}
+      ${bars}
+      <g transform="translate(${padL}, 4)">
+        <rect x="0" y="0" width="446" height="22" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
+        <circle cx="12" cy="11" r="4" fill="var(--smart)"/>
+        <text x="20" y="15" font-size="13" fill="var(--ink)">Pre-payback</text>
+        <circle cx="110" cy="11" r="4" fill="var(--main)"/>
+        <text x="118" y="15" font-size="13" fill="var(--ink)">Net gain</text>
+        <text x="184" y="15" font-size="13" fill="var(--ink-muted)">Y1: ${fmtCompactNaira(yr1.netPosition)}  |  Y10: ${fmtCompactNaira(yr10.netPosition)}</text>
+      </g>
+    `;
+
+    const tbody = $("roiMilestoneBody");
+    tbody.textContent = "";
+    [1, 3, 5, 8, 10].forEach((yrNum) => {
+      const r = rows[yrNum - 1];
+      const tr = document.createElement("tr");
+
+      const tdY = document.createElement("td");
+      const strongY = document.createElement("strong");
+      strongY.textContent = `Year ${r.year}`;
+      tdY.appendChild(strongY);
+
+      const tdAnn = document.createElement("td");
+      tdAnn.textContent = fmtNaira(r.yrNet);
+
+      const tdCum = document.createElement("td");
+      tdCum.textContent = fmtNaira(r.cumAvoided);
+
+      const tdNet = document.createElement("td");
+      const strongN = document.createElement("strong");
+      strongN.textContent = (r.netPosition >= 0 ? "+" : "") + fmtNaira(r.netPosition);
+      strongN.style.color = r.netPosition >= 0 ? "var(--main)" : "var(--smart)";
+      tdNet.appendChild(strongN);
+
+      tr.appendChild(tdY);
+      tr.appendChild(tdAnn);
+      tr.appendChild(tdCum);
+      tr.appendChild(tdNet);
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("bomInvPrice").addEventListener("input", (e) => {
+    costState.priceInv = Math.max(0, Number(e.target.value) || 0);
+    renderCostAndRoi();
+  });
+  $("bomBattPrice").addEventListener("input", (e) => {
+    costState.priceBatt = Math.max(0, Number(e.target.value) || 0);
+    renderCostAndRoi();
+  });
+  $("bomPanelPrice").addEventListener("input", (e) => {
+    const val = Math.max(0, Number(e.target.value) || 0);
+    if (ARRAY_PRESETS[state.arrayKey].panelW >= 600) costState.pricePanel600 = val;
+    else costState.pricePanel550 = val;
+    renderCostAndRoi();
+  });
+  $("bomBosPrice").addEventListener("input", (e) => {
+    costState.priceBosP1 = Math.max(0, Number(e.target.value) || 0);
+    renderCostAndRoi();
+  });
+  $("bomInstallPrice").addEventListener("input", (e) => {
+    costState.priceInstallP1 = Math.max(0, Number(e.target.value) || 0);
+    renderCostAndRoi();
+  });
+
+  function clearPresetHighlight() {
+    costState.presetKey = "custom";
+    document.querySelectorAll("[data-roi-preset]").forEach((btn) => btn.classList.remove("active"));
+  }
+
+  $("inpFuelPrice").addEventListener("input", (e) => {
+    costState.fuelPrice = Math.max(0, Number(e.target.value) || 0);
+    clearPresetHighlight();
+    renderCostAndRoi();
+  });
+  $("inpGenHours").addEventListener("input", (e) => {
+    costState.genHours = Math.max(0, Math.min(24, Number(e.target.value) || 0));
+    clearPresetHighlight();
+    renderCostAndRoi();
+  });
+  $("inpGenMaint").addEventListener("input", (e) => {
+    costState.genMaintMo = Math.max(0, Number(e.target.value) || 0);
+    clearPresetHighlight();
+    renderCostAndRoi();
+  });
+  $("inpPhedOffset").addEventListener("input", (e) => {
+    costState.phedOffsetMo = Math.max(0, Number(e.target.value) || 0);
+    clearPresetHighlight();
+    renderCostAndRoi();
+  });
+  $("inpInflation").addEventListener("input", (e) => {
+    costState.energyInflation = Math.max(0, Math.min(40, Number(e.target.value) || 0));
+    renderCostAndRoi();
+  });
+  $("inpSolarOm").addEventListener("input", (e) => {
+    costState.solarOmYr = Math.max(0, Number(e.target.value) || 0);
+    renderCostAndRoi();
+  });
+
+  document.querySelectorAll("[data-roi-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-roi-preset");
+      const p = ROI_PRESETS[key];
+      if (!p) return;
+      costState.presetKey = key;
+      costState.genHours = p.genHours;
+      costState.genMaintMo = p.genMaintMo;
+      costState.phedOffsetMo = p.phedOffsetMo;
+      $("inpGenHours").value = String(p.genHours);
+      $("inpGenMaint").value = String(p.genMaintMo);
+      $("inpPhedOffset").value = String(p.phedOffsetMo);
+      document.querySelectorAll("[data-roi-preset]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-roi-preset") === key);
+      });
+      renderCostAndRoi();
+    });
+  });
+
+  document.querySelectorAll("[data-tier]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tier = btn.getAttribute("data-tier");
+      if (tier === "1") {
+        state.phase = 1;
+        state.arrayKey = "8x550";
+      } else if (tier === "1.5") {
+        state.phase = 1;
+        state.arrayKey = "12x550";
+      } else if (tier === "2") {
+        state.phase = 2;
+        state.arrayKey = "12x550";
+      }
+      document.querySelectorAll('input[name="phase"]').forEach((r) => {
+        r.checked = Number(r.value) === state.phase;
+      });
+      $("arraySelect").value = state.arrayKey;
+      updateUI();
+    });
+  });
+
+  updateUI();
+  renderGlossary();
+})();
+</script>
+</body>
+</html>
