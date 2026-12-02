@@ -1388,8 +1388,8 @@
             <rect x="20" y="24" width="224" height="32" rx="8" fill="var(--pv-soft)"/>
             <line x1="20" y1="56" x2="244" y2="56" stroke="var(--border)" stroke-width="1"/>
             <text class="svg-title" x="34" y="45">Rooftop PV array</text>
-            <text class="svg-val" id="svg-pv-model" x="34" y="79">8 x 550W M10</text>
-            <text class="svg-sub" id="svg-pv-topo" x="34" y="103">1S8 | 396V Voc | 13.2A</text>
+            <text class="svg-val" id="svg-pv-model" x="34" y="79">8 x 620W Itel Bifacial</text>
+            <text class="svg-sub" id="svg-pv-topo" x="34" y="103">1S8 | 398V Voc | 14.8A</text>
             <text class="svg-val" id="svg-pv-watts" x="34" y="133" fill="var(--pv)">0 W live</text>
             <text class="svg-sub" id="svg-pv-clip" x="34" y="159">MPPT: 334V (85-450V)</text>
             <circle cx="244" cy="84" r="4.5" fill="var(--pv)"/>
@@ -1518,7 +1518,7 @@
             <rect x="892" y="24" width="330" height="32" rx="8" fill="var(--main-soft)"/>
             <line x1="892" y1="56" x2="1222" y2="56" stroke="var(--border)" stroke-width="1"/>
             <text class="svg-title" x="906" y="45">Main / essential AC bus</text>
-            <text class="svg-val" id="svg-main-total" x="1208" y="45" text-anchor="end" fill="var(--main)">820 W</text>
+            <text class="svg-val" id="svg-main-total" x="1208" y="45" text-anchor="end" fill="var(--main)">730 W</text>
 
             <g class="breaker-click" id="brk-main" data-breaker="main">
               <rect x="904" y="66" width="108" height="112" rx="6" fill="var(--surface-tint)" stroke="var(--border-strong)" stroke-width="1.2"/>
@@ -1528,10 +1528,10 @@
               <text class="svg-sub" id="svg-main-src" x="958" y="164" text-anchor="middle">From INV</text>
             </g>
 
-            <text class="svg-sub" id="svg-load-lights" x="1026" y="88">Lights &amp; fans: 180 W</text>
+            <text class="svg-sub" id="svg-load-lights" x="1026" y="88">Lights &amp; fans: 90 W</text>
             <text class="svg-sub" id="svg-load-work" x="1026" y="114">Starlink + PC: 260 W</text>
             <text class="svg-sub" id="svg-load-fridge" x="1026" y="140">Fridge + freezer: 380 W</text>
-            <text class="svg-sub" x="1026" y="166">Prioritized overnight</text>
+            <text class="svg-sub" id="svg-fan-mode-note" x="1026" y="166">Fans: 2x DuraVolt (50W)</text>
 
             <circle cx="892" cy="84" r="4.5" fill="var(--main)"/>
             <circle cx="892" cy="156" r="4.5" fill="var(--dead)"/>
@@ -1666,8 +1666,13 @@
             <label for="arraySelect">Solar panel array configuration</label>
           </div>
           <select class="form-select" id="arraySelect">
+            <option value="6x620">6 x 620W Itel Bifacial (1S6, 3.72 kWp, 14.8A)</option>
+            <option value="8x620" selected>8 x 620W Itel Bifacial (1S8, 4.96 kWp, Recommended P1)</option>
+            <option value="9x620">9 x 620W Itel Bifacial (1S9, 5.58 kWp, Quote - tight Voc)</option>
+            <option value="12x620">12 x 620W Itel Bifacial (2P6S, 7.44 kWp, 29.7A P1 clip)</option>
+            <option value="16x620">16 x 620W Itel Bifacial (2P8S, 9.92 kWp, Phase 2 Dual MPPT)</option>
             <option value="6x550">6 x 550W M10 (1S6, 3.30 kWp, 13.2A)</option>
-            <option value="8x550" selected>8 x 550W M10 (1S8, 4.40 kWp, PH Phase 1)</option>
+            <option value="8x550">8 x 550W M10 (1S8, 4.40 kWp, Legacy Phase 1)</option>
             <option value="6x600">6 x 600W G12 (1S6, 3.60 kWp, 17.5A trap)</option>
             <option value="12x550">12 x 550W M10 (2P6S, 6.60 kWp, 26.4A)</option>
             <option value="12x600">12 x 600W G12 (2P6S, 7.20 kWp, 35.0A clip)</option>
@@ -1695,11 +1700,22 @@
 
       <div class="control-section">
         <h3>Main essential bus loads</h3>
+        <div class="segmented" role="radiogroup" aria-label="Bedroom fan hardware type" style="width:100%;">
+          <label style="flex:1; text-align:center;">
+            <input type="radio" name="fantype" value="duravolt" checked>
+            <span>2x DuraVolt DC (50W)</span>
+          </label>
+          <label style="flex:1; text-align:center;">
+            <input type="radio" name="fantype" value="ceiling">
+            <span>2x AC Ceiling (140W)</span>
+          </label>
+        </div>
+
         <div class="toggle-list">
           <label class="toggle-row">
             <span class="toggle-meta">
-              <span class="toggle-name">Lights &amp; ceiling fans</span>
-              <span class="toggle-sub">180 W continuous</span>
+              <span class="toggle-name">Lights &amp; bedroom fans</span>
+              <span class="toggle-sub" id="subLights">90 W night / 35 W day (40W LED + 2x 25W DuraVolt DC)</span>
             </span>
             <input type="checkbox" class="toggle-input" id="chkLights" checked>
             <span class="switch-track"></span>
@@ -1856,6 +1872,10 @@
     <div class="roi-layout">
       <div class="roi-col">
         <h3 class="roi-subhead">Editable Bill of Materials (BOM)</h3>
+        <div class="roi-presets" role="group" aria-label="Bill of Materials pricing presets" style="margin-bottom:8px;">
+          <button type="button" class="preset-btn active" data-bom-preset="quote">PH Quote (Dec 2026)</button>
+          <button type="button" class="preset-btn" data-bom-preset="market">Conservative Baseline</button>
+        </div>
         <div class="table-wrap">
           <table class="schedule-table">
             <thead>
@@ -1870,36 +1890,42 @@
               <tr>
                 <td><strong>itel IPV-6K48UPRO</strong><div class="td-muted">6kW / 48V hybrid inverter</div></td>
                 <td id="bomInvQty">1 unit</td>
-                <td><input type="number" class="num-input" id="bomInvPrice" min="0" step="10000" value="620000" aria-label="Inverter unit price NGN"></td>
-                <td id="bomInvSub"><strong>₦620,000</strong></td>
+                <td><input type="number" class="num-input" id="bomInvPrice" min="0" step="10000" value="530000" aria-label="Inverter unit price NGN"></td>
+                <td id="bomInvSub"><strong>₦530,000</strong></td>
               </tr>
               <tr>
                 <td><strong>itel IPL-51200X</strong><div class="td-muted">10.24 kWh LiFePO4 cabinet</div></td>
                 <td id="bomBattQty">1 unit</td>
-                <td><input type="number" class="num-input" id="bomBattPrice" min="0" step="10000" value="1980000" aria-label="Battery cabinet unit price NGN"></td>
-                <td id="bomBattSub"><strong>₦1,980,000</strong></td>
+                <td><input type="number" class="num-input" id="bomBattPrice" min="0" step="10000" value="1780000" aria-label="Battery cabinet unit price NGN"></td>
+                <td id="bomBattSub"><strong>₦1,780,000</strong></td>
               </tr>
               <tr>
-                <td><strong id="bomPanelLabel">550W M10 Solar Panels</strong><div class="td-muted" id="bomPanelMeta">Active rooftop array preset</div></td>
+                <td><strong id="bomPanelLabel">620W Itel Bifacial Panels</strong><div class="td-muted" id="bomPanelMeta">Active rooftop array preset</div></td>
                 <td id="bomPanelQty">8 pcs</td>
-                <td><input type="number" class="num-input" id="bomPanelPrice" min="0" step="5000" value="145000" aria-label="Solar panel unit price NGN"></td>
-                <td id="bomPanelSub"><strong>₦1,160,000</strong></td>
+                <td><input type="number" class="num-input" id="bomPanelPrice" min="0" step="5000" value="139000" aria-label="Solar panel unit price NGN"></td>
+                <td id="bomPanelSub"><strong>₦1,112,000</strong></td>
               </tr>
               <tr>
-                <td><strong>Protection, BOS &amp; Cables</strong><div class="td-muted" id="bomBosNote">SPDs, MCBs, 200A MCCB, 50mm²/16mm² PE, MTS</div></td>
+                <td><strong>Protection, BOS &amp; Cables</strong><div class="td-muted" id="bomBosNote">PV/AC cables, rails, E-Protection box (excl. logistics; verify 50mm² + 200A MCCB + earth rod)</div></td>
                 <td id="bomBosQty">Phase 1 lot</td>
-                <td><input type="number" class="num-input" id="bomBosPrice" min="0" step="10000" value="520000" aria-label="Phase 1 BOS hardware lot price NGN"></td>
-                <td id="bomBosSub"><strong>₦520,000</strong></td>
+                <td><input type="number" class="num-input" id="bomBosPrice" min="0" step="10000" value="344000" aria-label="Phase 1 BOS hardware lot price NGN"></td>
+                <td id="bomBosSub"><strong>₦344,000</strong></td>
               </tr>
               <tr>
-                <td><strong>Rails, Labour &amp; Commissioning</strong><div class="td-muted" id="bomInstNote">Roof mounts, trunking, earth rod pit</div></td>
+                <td><strong>Rails, Labour &amp; Commissioning</strong><div class="td-muted" id="bomInstNote">Roof mounts, DC/AC trunking, copper earth pit &amp; commissioning</div></td>
                 <td id="bomInstQty">Phase 1 scope</td>
-                <td><input type="number" class="num-input" id="bomInstallPrice" min="0" step="10000" value="260000" aria-label="Phase 1 installation price NGN"></td>
-                <td id="bomInstSub"><strong>₦260,000</strong></td>
+                <td><input type="number" class="num-input" id="bomInstallPrice" min="0" step="10000" value="210000" aria-label="Phase 1 installation price NGN"></td>
+                <td id="bomInstSub"><strong>₦210,000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>DuraVolt DC/AC Tripod Fans</strong><div class="td-muted" id="bomFanNote">Master &amp; Bedroom 2 (replaces ceiling fans; 18-25W ea)</div></td>
+                <td id="bomFanQty">2 pcs</td>
+                <td><input type="number" class="num-input" id="bomFanPrice" min="0" step="2000" value="48000" aria-label="DuraVolt fan unit price NGN"></td>
+                <td id="bomFanSub"><strong>₦96,000</strong></td>
               </tr>
               <tr>
                 <td colspan="3"><strong>Total installed CAPEX for active setup</strong></td>
-                <td id="bomTotalCapex"><strong>₦4,540,000</strong></td>
+                <td id="bomTotalCapex"><strong>₦4,072,000</strong></td>
               </tr>
             </tbody>
           </table>
@@ -1908,21 +1934,21 @@
         <h3 class="roi-subhead">Capacity expansion roadmap</h3>
         <div class="tier-grid" id="tierGrid">
           <article class="tier-card" id="tierCard1">
-            <h4 class="tier-title">Phase 1 Starter</h4>
-            <p class="tier-meta">1x 6kW inverter, 10.24 kWh LiFePO4, 8x 550W (4.40 kWp). Runs essential bus + 1 inverter AC.</p>
-            <div class="tier-price" id="tierPrice1">₦4,540,000</div>
-            <button type="button" class="btn-tier" data-tier="1">Load Phase 1</button>
+            <h4 class="tier-title">Phase 1 Recommended (8x 620W)</h4>
+            <p class="tier-meta" id="tierMeta1">1x 6kW inverter, 10.24 kWh LiFePO4, 8x 620W (1S8, 4.96 kWp, &gt;84V Voc margin) + 2x DuraVolt DC fans.</p>
+            <div class="tier-price" id="tierPrice1">₦4,072,000</div>
+            <button type="button" class="btn-tier" data-tier="1">Load 8x 620W</button>
           </article>
           <article class="tier-card" id="tierCard15">
-            <h4 class="tier-title">Phase 1.5 PV Boost</h4>
-            <p class="tier-meta" id="tierMeta15">Add 4x 550W panels (+680k) to reach 2P6S (6.60 kWp, 26.4A &lt;= 27A MPPT) for rainy season yield.</p>
-            <div class="tier-price" id="tierPrice15">₦5,220,000</div>
-            <button type="button" class="btn-tier" data-tier="1.5">Load Phase 1.5</button>
+            <h4 class="tier-title">PH Quote (9x 620W)</h4>
+            <p class="tier-meta" id="tierMeta15">Quote with 9x 620W (1S9, 5.58 kWp, 448.2V Voc) and standard ceiling fans. Only if datasheet Voc &lt;= 50.0V.</p>
+            <div class="tier-price" id="tierPrice15">₦4,115,000</div>
+            <button type="button" class="btn-tier" data-tier="1.5">Load 9x 620W</button>
           </article>
           <article class="tier-card" id="tierCard2">
-            <h4 class="tier-title">Phase 2 Dual-Bus</h4>
-            <p class="tier-meta" id="tierMeta2">2x parallel 6kW (12kW / 24kVA), 20.48 kWh, 12x 550W. Simultaneous ACs, oven/microwave &amp; 2 MPPTs.</p>
-            <div class="tier-price" id="tierPrice2">₦8,240,000</div>
+            <h4 class="tier-title">Phase 2 Dual-Bus (16x 620W)</h4>
+            <p class="tier-meta" id="tierMeta2">2x parallel 6kW (12kW / 24kVA), 20.48 kWh, 16x 620W (2 x 1S8 on 2 MPPTs). Runs multiple ACs cleanly.</p>
+            <div class="tier-price" id="tierPrice2">₦7,914,000</div>
             <button type="button" class="btn-tier" data-tier="2">Load Phase 2</button>
           </article>
         </div>
@@ -1998,7 +2024,7 @@
       </article>
       <article class="primer-card">
         <h3 class="primer-title">Series vs Parallel (1S8 vs 2P6S)</h3>
-        <p class="primer-body">Wiring solar panels in Series (S) adds their voltages while current stays the same; joining strings in Parallel (P) adds their currents while voltage stays constant, which is why two 17.5A G12 strings total 35A and exceed a single 27A MPPT port.</p>
+        <p class="primer-body">Wiring panels in Series (S) adds voltages while current stays fixed; joining strings in Parallel (P) adds currents, which is why two 620W bifacial (14.8A &rarr; 29.7A) or G12 (17.5A &rarr; 35A) strings exceed a single 27A MPPT port.</p>
       </article>
       <article class="primer-card">
         <h3 class="primer-title">AC vs DC &amp; Startup Surge (W vs VA)</h3>
@@ -2044,6 +2070,61 @@
   "use strict";
 
   const ARRAY_PRESETS = {
+    "6x620": {
+      label: "6 x 620W Itel Bifacial",
+      count: 6,
+      panelW: 620,
+      series: 6,
+      parallel: 1,
+      vocPanel: 49.8,
+      vmpPanel: 41.8,
+      impPanel: 14.84,
+      note: "Budget Phase 1 starter (1S6, 3.72 kWp, 298.8V Voc). Leaves wide voltage margin to add 2 matching 620W panels in series later (1S8)."
+    },
+    "8x620": {
+      label: "8 x 620W Itel Bifacial",
+      count: 8,
+      panelW: 620,
+      series: 8,
+      parallel: 1,
+      vocPanel: 49.8,
+      vmpPanel: 41.8,
+      impPanel: 14.84,
+      note: "Recommended Port Harcourt Phase 1 array: 398.4V Voc (~415V dawn+tol) leaves >84V margin below 500V max; 14.84A fits one 27A MPPT cleanly."
+    },
+    "9x620": {
+      label: "9 x 620W Itel Bifacial",
+      count: 9,
+      panelW: 620,
+      series: 9,
+      parallel: 1,
+      vocPanel: 49.8,
+      vmpPanel: 41.8,
+      impPanel: 14.84,
+      note: "PH dealer quote (1S9, 5.58 kWp): 448.2V Voc STC (~467V @ 20C+3% tol vs 500V limit). Safe ONLY if datasheet proves Voc <= 50.0V."
+    },
+    "12x620": {
+      label: "12 x 620W Itel Bifacial",
+      count: 12,
+      panelW: 620,
+      series: 6,
+      parallel: 2,
+      vocPanel: 49.8,
+      vmpPanel: 41.8,
+      impPanel: 14.84,
+      note: "Phase 1: 2P6S pulls 29.7A STC (~33A bifacial > 27A limit) and clips midday peaks. Phase 2 splits 1S6 per inverter MPPT cleanly."
+    },
+    "16x620": {
+      label: "16 x 620W Itel Bifacial",
+      count: 16,
+      panelW: 620,
+      series: 8,
+      parallel: 2,
+      vocPanel: 49.8,
+      vmpPanel: 41.8,
+      impPanel: 14.84,
+      note: "Phase 2 target (9.92 kWp): splits 1S8 per parallel inverter (14.84A per 27A MPPT, zero clipping); Phase 1 single-MPPT pulls 29.7A."
+    },
     "6x550": {
       label: "6 x 550W M10",
       count: 6,
@@ -2064,7 +2145,7 @@
       vocPanel: 49.5,
       vmpPanel: 41.7,
       impPanel: 13.2,
-      note: "Recommended Port Harcourt Phase 1 array: 333.6V Vmp sits squarely in the 85-450V MPPT window."
+      note: "Legacy Port Harcourt 550W Phase 1 baseline: 333.6V Vmp sits squarely in the 85-450V MPPT window."
     },
     "6x600": {
       label: "6 x 600W G12",
@@ -2117,9 +2198,10 @@
     weather: "partly",
     gridOnline: false,
     bypassMode: "hybrid",
-    arrayKey: "8x550",
+    arrayKey: "8x620",
     soc: 70,
     shedCutoff: 40,
+    fanType: "duravolt",
     lights: true,
     work: true,
     fridge: true,
@@ -2158,6 +2240,9 @@
     const mpptsUsed = phase === 1 ? 1 : (arr.parallel >= 2 ? 2 : 1);
     const stringsPerMppt = arr.parallel / mpptsUsed;
     const vocTotal = arr.series * arr.vocPanel;
+    const vocColdTol = vocTotal * 1.0125 * 1.03; // PH 20C dawn (-0.25%/C x 5C) + 3% Voc tolerance
+    const vocTight = vocTotal >= 440 && vocTotal < 500;
+    const vocOver500 = vocTotal >= 500;
     const vmpTotal = arr.series * arr.vmpPanel;
     const rawImpTotal = arr.parallel * arr.impPanel * irr;
     const rawPowerW = arr.count * arr.panelW * irr;
@@ -2169,6 +2254,9 @@
       return {
         irr,
         vocTotal,
+        vocColdTol,
+        vocTight,
+        vocOver500,
         vmpTotal,
         rawImpTotal: 0,
         actualPowerW: 0,
@@ -2186,6 +2274,9 @@
     return {
       irr,
       vocTotal,
+      vocColdTol,
+      vocTight,
+      vocOver500,
       vmpTotal,
       rawImpTotal,
       actualPowerW: Math.round(currentCappedW),
@@ -2204,10 +2295,11 @@
     const battCapWh = 10240 * invCount;
     const maxChgA = 120 * invCount;
     const maxDisA = 130 * invCount;
+    const arr = ARRAY_PRESETS[state.arrayKey];
 
     const pv = computePvMetrics(state.slot, state.phase, state.arrayKey, state.weather, state.brkDc);
 
-    const lightsW = state.lights ? 180 : 0;
+    const lightsW = state.lights ? (state.fanType === "duravolt" ? 90 : 180) : 0;
     const workW = state.work ? 260 : 0;
     const fridgeW = state.fridge ? 380 : 0;
     const mainDemandW = lightsW + workW + fridgeW;
@@ -2316,11 +2408,17 @@
       }
     }
 
+    if (pv.vocOver500) {
+      faultReason = `String Voc (${pv.vocTotal.toFixed(1)} V) reaches/exceeds 500 V MPPT hard ceiling: reduces inverter survival margin.`;
+    }
+
     if (!faultReason && !warnReason) {
       if (pv.isCurrentClipped) {
-        warnReason = `MPPT 27A limit clipping ${pv.clippedW.toLocaleString()} W of PV power. Switch to Phase 2 or M10 panels to recover it.`;
+        warnReason = `MPPT 27A limit clipping ${pv.clippedW.toLocaleString()} W (${(pv.stringsPerMppt * arr.impPanel).toFixed(1)}A > 27A). Use 1S single-string in Phase 1 or split across 2 MPPTs in Phase 2.`;
       } else if (pv.potentialExceeds27A && state.phase === 1) {
-        warnReason = "Selected G12 panel string Imp (17.5A) prevents safe 2-string expansion on a single 27A MPPT.";
+        warnReason = `${arr.label} in ${arr.parallel}P${arr.series}S reaches ${(pv.stringsPerMppt * arr.impPanel).toFixed(1)}A (> 27A single MPPT ceiling; clips at high sun). Keep Phase 1 single-string (1S8/1S9) or split across 2 MPPTs in Phase 2.`;
+      } else if (pv.vocTight) {
+        warnReason = `Tight Voc headroom on ${arr.label}: ${pv.vocTotal.toFixed(1)}V STC (~${pv.vocColdTol.toFixed(0)}V cool dawn + 3% tol vs 500V max). Confirm panel datasheet Voc <= 50.0V before wiring 1S${arr.series}.`;
       }
     }
 
@@ -2394,7 +2492,11 @@
       const hour = i * 0.25;
       const pv = computePvMetrics(i, state.phase, state.arrayKey, state.weather, state.brkDc);
 
-      const lightsScheduled = state.lights ? ((hour >= 18 || hour < 6.5) ? 180 : 75) : 0;
+      const lightsScheduled = state.lights
+        ? (state.fanType === "duravolt"
+            ? ((hour >= 18 || hour < 6.5) ? 90 : 35)
+            : ((hour >= 18 || hour < 6.5) ? 180 : 75))
+        : 0;
       const workScheduled = state.work ? ((hour >= 7 && hour < 23) ? 260 : 95) : 0;
       const fridgeScheduled = state.fridge ? 380 : 0;
       const mainReq = state.brkMain ? (lightsScheduled + workScheduled + fridgeScheduled) : 0;
@@ -2551,7 +2653,7 @@
         circuit: "PV array to DC box to Inverter",
         cable: p2 && arr.parallel >= 2 ? "2 x 6mm² XLPO PV DC" : "6mm² XLPO Solar DC (red/black)",
         prot: p2 && arr.parallel >= 2 ? "2 x 32A 500V DC MCB + 2 x Type II 500V DC SPD" : "32A 500V DC MCB + Type II 500V DC SPD",
-        notes: `${arr.label} (${arr.series * arr.vocPanel}V Voc). Keep PV conduits UV-stabilized.`
+        notes: `${arr.label} (${(arr.series * arr.vocPanel).toFixed(1)}V Voc). Keep PV conduits UV-stabilized.`
       },
       {
         circuit: "48V Battery bank to Inverter",
@@ -2608,10 +2710,10 @@
       pv: {
         title: `Rooftop PV Array (${arr.label})`,
         rows: [
-          ["Configuration", p2 && arr.parallel >= 2 ? "Split 1S6 per inverter MPPT" : `${arr.parallel}P${arr.series}S string`],
-          ["Open circuit (Voc)", `${(arr.series * arr.vocPanel).toFixed(1)} V (500V limit)`],
+          ["Configuration", p2 && arr.parallel >= 2 ? `Split 1S${arr.series} per inverter MPPT` : `${arr.parallel}P${arr.series}S string`],
+          ["Open circuit (Voc)", `${snap.pv.vocTotal.toFixed(1)} V STC (~${snap.pv.vocColdTol.toFixed(0)} V @ 20C+3% vs 500V max)`],
           ["MPPT voltage (Vmp)", `${(arr.series * arr.vmpPanel).toFixed(1)} V (85-450V)`],
-          ["Rated Imp", `${(arr.parallel * arr.impPanel).toFixed(1)} A`],
+          ["Rated Imp", `${(arr.parallel * arr.impPanel).toFixed(1)} A total (${(snap.pv.stringsPerMppt * arr.impPanel).toFixed(1)} A / MPPT vs 27A limit)`],
           ["Cable", p2 && arr.parallel >= 2 ? "2 x 6mm² PV solar DC" : "6mm² PV solar DC"],
           ["Sizing note", arr.note]
         ]
@@ -2679,7 +2781,7 @@
         rows: [
           ["Protection", "32A 2P MCB + 30mA Type-A RCBO"],
           ["Breaker state", state.brkMain ? "Closed" : "Open"],
-          ["Connected loads", "Lights/fans (180W), Starlink+PC (260W), Fridge/Freezer (380W)"],
+          ["Connected loads", state.fanType === "duravolt" ? "LED lights + 2x DuraVolt DC fans (90W night), Starlink+PC (260W), Fridge/Freezer (380W)" : "Lights + 2x AC ceiling fans (180W night), Starlink+PC (260W), Fridge/Freezer (380W)"],
           ["Wiring warning", "Confirm electrician isolates kitchen microwave socket off this bus onto Smart Bus."]
         ]
       },
@@ -2739,6 +2841,9 @@
     $("valShed").textContent = `${state.shedCutoff}%`;
 
     const acLabel = state.acType === "inverter" ? "850 W inverter AC" : "1,800 W fixed-speed (5.8 kVA surge)";
+    $("subLights").textContent = state.fanType === "duravolt"
+      ? "90 W night / 35 W day (40W LED + 2x 25W DuraVolt DC)"
+      : "180 W night / 75 W day (40W LED + 2x 70W AC ceiling)";
     $("subAc1").textContent = acLabel;
     $("subAc2").textContent = acLabel;
     $("subAc3").textContent = acLabel;
@@ -2780,8 +2885,10 @@
     $("svg-pv-watts").textContent = `${snap.pv.actualPowerW.toLocaleString()} W live`;
     $("svg-pv-clip").textContent = snap.pv.isCurrentClipped
       ? `27A clip: -${snap.pv.clippedW.toLocaleString()} W lost`
+      : snap.pv.vocTight
+      ? `Tight Voc: ${snap.pv.vocTotal.toFixed(0)}V (~${snap.pv.vocColdTol.toFixed(0)}V max)`
       : `MPPT: ${(arr.series * arr.vmpPanel).toFixed(0)}V (85-450V)`;
-    $("svg-pv-clip").setAttribute("fill", snap.pv.isCurrentClipped ? "var(--fault)" : "var(--ink-muted)");
+    $("svg-pv-clip").setAttribute("fill", snap.pv.isCurrentClipped ? "var(--fault)" : snap.pv.vocTight ? "var(--smart)" : "var(--ink-muted)");
 
     $("svg-brk-dc-state").textContent = state.brkDc ? "Closed (ON)" : "OPEN (Tripped)";
     $("svg-brk-dc-state").setAttribute("fill", state.brkDc ? "var(--main)" : "var(--fault)");
@@ -2847,6 +2954,7 @@
     $("svg-load-lights").textContent = `Lights & fans: ${state.brkMain && state.bypassMode !== "off" ? snap.lightsW : 0} W`;
     $("svg-load-work").textContent = `Starlink + PC: ${state.brkMain && state.bypassMode !== "off" ? snap.workW : 0} W`;
     $("svg-load-fridge").textContent = `Fridge + freezer: ${state.brkMain && state.bypassMode !== "off" ? snap.fridgeW : 0} W`;
+    $("svg-fan-mode-note").textContent = state.fanType === "duravolt" ? "Fans: 2x DuraVolt (50W)" : "Fans: 2x Ceiling (140W)";
 
     $("svg-smart-total").textContent = snap.smartAutoShed ? "0 W (SHED)" : `${snap.smartDeliveredW.toLocaleString()} W`;
     const smartShowFactor = (state.brkSmart && !snap.smartAutoShed && state.bypassMode !== "off") ? 1 : 0;
@@ -2936,6 +3044,9 @@
   $("shedSlider").addEventListener("input", (e) => { state.shedCutoff = Number(e.target.value); updateUI(); });
 
   $("chkLights").addEventListener("change", (e) => { state.lights = e.target.checked; updateUI(); });
+  document.querySelectorAll('input[name="fantype"]').forEach((r) => {
+    r.addEventListener("change", (e) => { state.fanType = e.target.value; updateUI(); });
+  });
   $("chkWork").addEventListener("change", (e) => { state.work = e.target.checked; updateUI(); });
   $("chkFridge").addEventListener("change", (e) => { state.fridge = e.target.checked; updateUI(); });
   document.querySelectorAll('input[name="actype"]').forEach((r) => {
@@ -3009,7 +3120,7 @@
       name: "Kilowatt-peak (solar array rating)",
       cat: "units",
       def: "Rated maximum power output of solar panels under standard factory sunlight (1,000 W/m² at 25 deg C).",
-      ctx: "Eight 550 W panels equal 4.40 kWp; real afternoon output in Port Harcourt heat is typically 55-75% of kWp."
+      ctx: "Eight 620 W panels equal 4.96 kWp; real afternoon output in Port Harcourt heat is typically 55-75% of kWp."
     },
     {
       sym: "Wh / kWh",
@@ -3072,7 +3183,7 @@
       name: "Photovoltaic (solar panels)",
       cat: "solar",
       def: "Semiconductor cells that convert sunlight directly into Direct Current (DC) electricity via the photovoltaic effect.",
-      ctx: "Your rooftop 550 W M10 or 600 W G12 panels wired into the DC protection box and inverter MPPT input."
+      ctx: "Your rooftop 620 W bifacial (ISP-620W), 550 W M10, or 600 W G12 panels wired into the DC protection box and MPPT."
     },
     {
       sym: "MPPT",
@@ -3086,28 +3197,28 @@
       name: "Open-Circuit Voltage",
       cat: "solar",
       def: "Highest DC voltage a solar string produces when disconnected with zero load flowing, peaking in cool bright morning sun.",
-      ctx: "Total string Voc must stay well under the inverter's 500 V ceiling (8 x 550 W in series equals 396 V Voc, safely inside)."
+      ctx: "Must stay under 500 V ceiling: 8 x 620 W in series equals 398.4 V STC (~415 V cold+tol); 9 x 620 W reaches 448.2 V (~467 V)."
     },
     {
       sym: "Vmp",
       name: "Voltage at Maximum Power",
       cat: "solar",
       def: "Working DC voltage of solar panels while delivering full rated power to the MPPT tracker under load.",
-      ctx: "Eight 550 W panels operate around 333.6 V DC, comfortably centered inside the inverter's 85-450 V MPPT tracking window."
+      ctx: "Eight 620 W panels (41.8 V each) operate near 334.4 V DC (~301 V hot roof), centered in the 85-450 V MPPT tracking window."
     },
     {
       sym: "Imp",
       name: "Current at Maximum Power",
       cat: "solar",
       def: "Peak DC Amperes flowing from a solar panel or string when operating at its maximum power point.",
-      ctx: "M10 550 W panels run ~13.2 A (so two parallel strings = 26.4 A <= 27 A); G12 600 W panels run ~17.5 A (two parallel = 35 A, clipped)."
+      ctx: "550 W M10 runs ~13.2 A (2P = 26.4 A <= 27 A); 620 W bifacial runs ~14.84 A (2P = 29.7 A > 27 A, so keep Phase 1 single-string)."
     },
     {
       sym: "1S8 / 2P6S",
       name: "Series & Parallel string notation",
       cat: "solar",
       def: "S means panels wired end-to-end (Volts add up); P means equal strings joined side-by-side (Amps add up).",
-      ctx: "1S8 connects 8 panels in one series loop (396 V, 13.2 A); 2P6S puts two 6-panel loops in parallel (297 V, 26.4 A)."
+      ctx: "1S8 connects 8 x 620 W panels in one loop (398.4 V, 14.84 A); 2P8S splits across 2 inverter MPPTs in Phase 2."
     },
     {
       sym: "PSH",
@@ -3117,11 +3228,18 @@
       ctx: "Models Port Harcourt seasons: 4.7 PSH clear Harmattan, 3.8 PSH typical partly cloudy, and 1.9 PSH heavy rainy overcast."
     },
     {
-      sym: "M10 / G12",
+      sym: "M10 / M10R / G12",
       name: "Solar wafer size families",
       cat: "solar",
-      def: "Industry silicon cell sizes: M10 cells (182mm) give higher voltage/lower Amps; G12 cells (210mm) push ~17.5 A at lower voltage.",
-      ctx: "Two parallel strings of M10 550 W panels fit within the 27 A MPPT limit, whereas two parallel G12 600 W strings trigger clipping."
+      def: "Cell formats: M10 (182mm, 13.2 A), M10R N-Type 620 W bifacial (14.84 A), and G12 (210mm, ~17.5 A).",
+      ctx: "Only M10 550 W strings parallel cleanly onto one 27 A MPPT; 620 W M10R and 600 W G12 stay 1S per MPPT."
+    },
+    {
+      sym: "DC Fan (18-25W)",
+      name: "Low-wattage brushless DC standing fan",
+      cat: "battery",
+      def: "High-efficiency 12 V DC motor fan (e.g., DuraVolt 16\" 18 W or 18\" 25 W tripod fan) powered via AC/DC adapter or 12 V bus.",
+      ctx: "Replaces ~70 W AC ceiling fans cleanly: two DuraVolt fans save ~90 W overnight and extend battery sleep runtime by ~1.9 hours."
     },
     {
       sym: "XLPO / UV",
@@ -3353,20 +3471,46 @@
     renderGlossary();
   });
 
+  const BOM_PRESETS = {
+    quote: {
+      priceInv: 530000,
+      priceBatt: 1780000,
+      pricePanel620: 139000,
+      pricePanel550: 145000,
+      pricePanel600: 160000,
+      priceBosP1: 344000,
+      priceInstallP1: 210000,
+      priceFan: 48000
+    },
+    market: {
+      priceInv: 620000,
+      priceBatt: 1980000,
+      pricePanel620: 150000,
+      pricePanel550: 145000,
+      pricePanel600: 160000,
+      priceBosP1: 520000,
+      priceInstallP1: 260000,
+      priceFan: 48000
+    }
+  };
+
   const costState = {
-    priceInv: 620000,
-    priceBatt: 1980000,
+    priceInv: 530000,
+    priceBatt: 1780000,
+    pricePanel620: 139000,
     pricePanel550: 145000,
     pricePanel600: 160000,
-    priceBosP1: 520000,
-    priceInstallP1: 260000,
+    priceBosP1: 344000,
+    priceInstallP1: 210000,
+    priceFan: 48000,
     fuelPrice: 1200,
     genHours: 6,
     genMaintMo: 25000,
     phedOffsetMo: 45000,
     energyInflation: 12,
     solarOmYr: 60000,
-    presetKey: "typical"
+    presetKey: "typical",
+    bomPresetKey: "quote"
   };
 
   const ROI_PRESETS = {
@@ -3392,16 +3536,23 @@
   function renderCostAndRoi() {
     const p2 = state.phase === 2;
     const arr = ARRAY_PRESETS[state.arrayKey];
-    const is600 = arr.panelW >= 600;
     const invQty = p2 ? 2 : 1;
     const battQty = p2 ? 2 : 1;
     const panelQty = arr.count;
-    const panelUnit = is600 ? costState.pricePanel600 : costState.pricePanel550;
+    const panelUnit = arr.panelW === 620
+      ? costState.pricePanel620
+      : arr.panelW >= 600
+      ? costState.pricePanel600
+      : costState.pricePanel550;
 
     if (document.activeElement !== $("bomPanelPrice")) {
       $("bomPanelPrice").value = String(panelUnit);
     }
+    if (document.activeElement !== $("bomFanPrice")) {
+      $("bomFanPrice").value = String(costState.priceFan);
+    }
 
+    const fanQty = state.fanType === "duravolt" ? 2 : 0;
     const bosCost = p2
       ? (costState.priceBosP1 + 280000)
       : (arr.parallel >= 2 ? costState.priceBosP1 + 100000 : costState.priceBosP1);
@@ -3409,23 +3560,30 @@
     const invSub = invQty * costState.priceInv;
     const battSub = battQty * costState.priceBatt;
     const panelSub = panelQty * panelUnit;
-    const activeCapex = invSub + battSub + panelSub + bosCost + instCost;
+    const fanSub = fanQty * costState.priceFan;
+    const activeCapex = invSub + battSub + panelSub + bosCost + instCost + fanSub;
 
     $("costRoiSubtitle").textContent = p2
-      ? `Nigeria 2026 NGN market baseline for Phase 2 (12kW parallel + 20.48 kWh, ${arr.label}). Edit unit prices or fuel inputs below to model custom quotes.`
-      : `Nigeria 2026 NGN market baseline for Phase 1 (6kW + 10.24 kWh, ${arr.label}). Edit unit prices or fuel inputs below to model custom quotes.`;
+      ? `Nigeria 2026 NGN baseline for Phase 2 (12kW parallel + 20.48 kWh, ${arr.label}). Toggle PH Quote vs Market Baseline or edit unit prices below.`
+      : `Nigeria 2026 NGN baseline for Phase 1 (6kW + 10.24 kWh, ${arr.label}). Toggle PH Quote vs Market Baseline or edit unit prices below.`;
 
     $("bomInvQty").textContent = `${invQty} ${invQty === 1 ? "unit" : "units"}`;
     $("bomInvSub").textContent = fmtNaira(invSub);
     $("bomBattQty").textContent = `${battQty} ${battQty === 1 ? "unit" : "units"}`;
     $("bomBattSub").textContent = fmtNaira(battSub);
-    $("bomPanelLabel").textContent = is600 ? "600W G12 Solar Panels" : "550W M10 Solar Panels";
+    $("bomPanelLabel").textContent = arr.panelW === 620
+      ? "620W Itel Bifacial Panels"
+      : arr.panelW >= 600
+      ? "600W G12 Solar Panels"
+      : "550W M10 Solar Panels";
     $("bomPanelMeta").textContent = `${arr.parallel}P${arr.series}S (${((arr.count * arr.panelW) / 1000).toFixed(2)} kWp active array)`;
     $("bomPanelQty").textContent = `${panelQty} pcs`;
     $("bomPanelSub").textContent = fmtNaira(panelSub);
     $("bomBosQty").textContent = p2 ? "Phase 2 lot" : "Phase 1 lot";
     $("bomBosNote").textContent = p2
       ? "Dual PV SPDs/MCBs, dual 200A MCCBs, parallel comms, 16mm² AC/PE, 100A MTS"
+      : costState.bomPresetKey === "quote"
+      ? "PV/AC cables, rails, E-Protection box (excl. logistics; verify 50mm² + 200A MCCB + earth rod)"
       : "SPDs, MCBs, 200A MCCB, 50mm²/16mm² PE, 63A MTS, 40A contactor";
     $("bomBosSub").textContent = fmtNaira(bosCost);
     $("bomInstQty").textContent = p2 ? "Phase 2 scope" : "Phase 1 scope";
@@ -3433,20 +3591,24 @@
       ? "Expanded roof racking, dual inverter mounting, cabling & commissioning"
       : "Roof mounts, DC/AC trunking, copper earth pit & commissioning";
     $("bomInstSub").textContent = fmtNaira(instCost);
+    $("bomFanQty").textContent = fanQty > 0 ? `${fanQty} pcs` : "0 pcs (AC ceiling)";
+    $("bomFanSub").textContent = fmtNaira(fanSub);
     $("bomTotalCapex").textContent = fmtNaira(activeCapex);
 
-    const tier1 = costState.priceInv + costState.priceBatt + 8 * costState.pricePanel550 + costState.priceBosP1 + costState.priceInstallP1;
-    const tier15 = costState.priceInv + costState.priceBatt + 12 * costState.pricePanel550 + costState.priceBosP1 + 100000 + costState.priceInstallP1;
-    const tier2 = 2 * costState.priceInv + 2 * costState.priceBatt + 12 * costState.pricePanel550 + (costState.priceBosP1 + 280000) + (costState.priceInstallP1 + 140000);
+    const tier1 = costState.priceInv + costState.priceBatt + 8 * costState.pricePanel620 + costState.priceBosP1 + costState.priceInstallP1 + 2 * costState.priceFan;
+    const tier15 = costState.priceInv + costState.priceBatt + 9 * costState.pricePanel620 + costState.priceBosP1 + costState.priceInstallP1;
+    const tier2 = 2 * costState.priceInv + 2 * costState.priceBatt + 16 * costState.pricePanel620 + (costState.priceBosP1 + 280000) + (costState.priceInstallP1 + 140000) + 2 * costState.priceFan;
+    const quoteDiff = tier15 - tier1;
+    const quoteDiffLabel = quoteDiff >= 0 ? `+${fmtCompactNaira(quoteDiff)}` : `-${fmtCompactNaira(Math.abs(quoteDiff))}`;
 
     $("tierPrice1").textContent = fmtNaira(tier1);
     $("tierPrice15").textContent = fmtNaira(tier15);
     $("tierPrice2").textContent = fmtNaira(tier2);
-    $("tierMeta15").textContent = `Add 4x 550W panels (+${fmtCompactNaira(tier15 - tier1)}) to reach 2P6S (6.60 kWp, 26.4A <= 27A MPPT) for rainy season yield.`;
-    $("tierMeta2").textContent = `Upgrade (+${fmtCompactNaira(tier2 - tier15)} over Phase 1.5) to 2x parallel 6kW (12kW / 24kVA), 20.48 kWh & 2 MPPTs for multiple ACs.`;
+    $("tierMeta15").textContent = `9x 620W (1S9, 5.58 kWp, 448.2V Voc) + ceiling fans (${quoteDiffLabel} vs 8x620+fans). Safe only if datasheet Voc <= 50.0V.`;
+    $("tierMeta2").textContent = `Upgrade (+${fmtCompactNaira(tier2 - tier1)} over 8x620) to 2x parallel 6kW (12kW / 24kVA), 20.48 kWh & 16x 620W (2 x 1S8 on 2 MPPTs).`;
 
-    $("tierCard1").classList.toggle("active", !p2 && state.arrayKey === "8x550");
-    $("tierCard15").classList.toggle("active", !p2 && state.arrayKey === "12x550");
+    $("tierCard1").classList.toggle("active", !p2 && state.arrayKey === "8x620");
+    $("tierCard15").classList.toggle("active", !p2 && state.arrayKey === "9x620");
     $("tierCard2").classList.toggle("active", p2);
 
     const yr1Fuel = costState.fuelPrice * 1.3 * costState.genHours * 30 * 12;
@@ -3576,27 +3738,70 @@
     });
   }
 
+  function clearBomPresetHighlight() {
+    costState.bomPresetKey = "custom";
+    document.querySelectorAll("[data-bom-preset]").forEach((btn) => btn.classList.remove("active"));
+  }
+
   $("bomInvPrice").addEventListener("input", (e) => {
     costState.priceInv = Math.max(0, Number(e.target.value) || 0);
+    clearBomPresetHighlight();
     renderCostAndRoi();
   });
   $("bomBattPrice").addEventListener("input", (e) => {
     costState.priceBatt = Math.max(0, Number(e.target.value) || 0);
+    clearBomPresetHighlight();
     renderCostAndRoi();
   });
   $("bomPanelPrice").addEventListener("input", (e) => {
     const val = Math.max(0, Number(e.target.value) || 0);
-    if (ARRAY_PRESETS[state.arrayKey].panelW >= 600) costState.pricePanel600 = val;
+    const w = ARRAY_PRESETS[state.arrayKey].panelW;
+    if (w === 620) costState.pricePanel620 = val;
+    else if (w >= 600) costState.pricePanel600 = val;
     else costState.pricePanel550 = val;
+    clearBomPresetHighlight();
     renderCostAndRoi();
   });
   $("bomBosPrice").addEventListener("input", (e) => {
     costState.priceBosP1 = Math.max(0, Number(e.target.value) || 0);
+    clearBomPresetHighlight();
     renderCostAndRoi();
   });
   $("bomInstallPrice").addEventListener("input", (e) => {
     costState.priceInstallP1 = Math.max(0, Number(e.target.value) || 0);
+    clearBomPresetHighlight();
     renderCostAndRoi();
+  });
+  $("bomFanPrice").addEventListener("input", (e) => {
+    costState.priceFan = Math.max(0, Number(e.target.value) || 0);
+    clearBomPresetHighlight();
+    renderCostAndRoi();
+  });
+
+  document.querySelectorAll("[data-bom-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-bom-preset");
+      const bp = BOM_PRESETS[key];
+      if (!bp) return;
+      costState.bomPresetKey = key;
+      costState.priceInv = bp.priceInv;
+      costState.priceBatt = bp.priceBatt;
+      costState.pricePanel620 = bp.pricePanel620;
+      costState.pricePanel550 = bp.pricePanel550;
+      costState.pricePanel600 = bp.pricePanel600;
+      costState.priceBosP1 = bp.priceBosP1;
+      costState.priceInstallP1 = bp.priceInstallP1;
+      costState.priceFan = bp.priceFan;
+      $("bomInvPrice").value = String(bp.priceInv);
+      $("bomBattPrice").value = String(bp.priceBatt);
+      $("bomBosPrice").value = String(bp.priceBosP1);
+      $("bomInstallPrice").value = String(bp.priceInstallP1);
+      $("bomFanPrice").value = String(bp.priceFan);
+      document.querySelectorAll("[data-bom-preset]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-bom-preset") === key);
+      });
+      renderCostAndRoi();
+    });
   });
 
   function clearPresetHighlight() {
@@ -3657,16 +3862,22 @@
       const tier = btn.getAttribute("data-tier");
       if (tier === "1") {
         state.phase = 1;
-        state.arrayKey = "8x550";
+        state.arrayKey = "8x620";
+        state.fanType = "duravolt";
       } else if (tier === "1.5") {
         state.phase = 1;
-        state.arrayKey = "12x550";
+        state.arrayKey = "9x620";
+        state.fanType = "ceiling";
       } else if (tier === "2") {
         state.phase = 2;
-        state.arrayKey = "12x550";
+        state.arrayKey = "16x620";
+        state.fanType = "duravolt";
       }
       document.querySelectorAll('input[name="phase"]').forEach((r) => {
         r.checked = Number(r.value) === state.phase;
+      });
+      document.querySelectorAll('input[name="fantype"]').forEach((r) => {
+        r.checked = r.value === state.fanType;
       });
       $("arraySelect").value = state.arrayKey;
       updateUI();
