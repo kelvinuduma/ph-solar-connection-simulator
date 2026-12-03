@@ -304,6 +304,16 @@
     color: var(--ink);
   }
 
+  .metric-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.25;
+  }
+
+  .runtime-active-row {
+    background-color: var(--batt-soft);
+  }
+
   .workbench-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.95fr) minmax(340px, 1fr);
@@ -1287,8 +1297,9 @@
         <span class="metric-val" id="mSurge">0 VA</span>
       </div>
       <div class="metric-item">
-        <span class="metric-label">Estimated runtime</span>
-        <span class="metric-val" id="mRuntime">0 h</span>
+        <span class="metric-label">Battery runtime</span>
+        <span class="metric-val" id="mRuntime">0.0 h</span>
+        <span class="metric-sub" id="mRuntimeSub">No-sun backup to 10%</span>
       </div>
     </div>
   </section>
@@ -1818,6 +1829,24 @@
     <div class="chart-frame">
       <svg id="chartSvg" viewBox="0 0 1180 240" role="img" aria-label="24-hour solar generation, load demand, and battery SoC chart"></svg>
     </div>
+
+    <div class="panel-head" style="margin-top:6px;">
+      <h3 class="roi-subhead" style="margin:0;">Battery runtime by load (no-sun depletion to 10% reserve)</h3>
+      <span class="panel-hint" id="runtimeTableSubtitle">10.24 kWh bank @ 70% SoC (93% inverter efficiency)</span>
+    </div>
+    <div class="table-wrap">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>Load scenario</th>
+            <th>AC load / DC draw</th>
+            <th id="thRuntimeNow">From 70% SoC</th>
+            <th>From 100% full</th>
+          </tr>
+        </thead>
+        <tbody id="runtimeTableBody"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="section-surface">
@@ -2222,6 +2251,12 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function fmtRuntimeHrs(hrs) {
+    if (!Number.isFinite(hrs) || hrs > 48) return "> 48 h";
+    if (hrs <= 0) return "0.0 h";
+    return `${hrs.toFixed(1)} h`;
+  }
+
   function solarIrradianceFactor(slotIdx, weatherKey) {
     const hour = slotIdx * 0.25;
     if (hour <= 6.25 || hour >= 18.5) return 0;
@@ -2426,19 +2461,53 @@
     const battVolts = 48.8 + (state.soc / 100) * 5.6 + (battPowerW > 200 ? 0.6 : battPowerW < -200 ? -0.5 : 0);
     const battAmps = battPowerW / battVolts;
 
-    let runtimeText = "Grid backed";
-    if (state.bypassMode === "hybrid" && isOffGrid) {
-      if (battPowerW < -20) {
-        const usableWh = Math.max(0, ((state.soc - 15) / 100) * battCapWh);
-        const hrs = usableWh / Math.abs(battPowerW);
-        runtimeText = hrs > 48 ? "> 48 h" : hrs.toFixed(1) + " h";
-      } else if (battPowerW > 20) {
-        runtimeText = "Charging";
-      } else {
-        runtimeText = "Balanced";
-      }
-    } else if (state.bypassMode === "off") {
+    const usableWhNow = Math.max(0, ((state.soc - 10) / 100) * battCapWh);
+    const usableWhFull = 0.90 * battCapWh;
+    const dcLoadOnlyW = activeTotalW > 0 ? activeTotalW / 0.93 : 0;
+    const battOnlyHrs = dcLoadOnlyW > 0 ? usableWhNow / dcLoadOnlyW : Infinity;
+    const fullBattOnlyHrs = dcLoadOnlyW > 0 ? usableWhFull / dcLoadOnlyW : Infinity;
+    const netDrainHrs = battPowerW < -20 ? usableWhNow / Math.abs(battPowerW) : Infinity;
+    const timeToFullHrs = (battPowerW > 20 && state.soc < 100)
+      ? (((100 - state.soc) / 100) * battCapWh) / battPowerW
+      : 0;
+
+    let hrsToShed = 0;
+    let hrsAfterShed = 0;
+    let shedTotalHrs = 0;
+    if (smartDeliveredW > 0 && mainDeliveredW > 0 && state.soc > state.shedCutoff && state.shedCutoff > 10) {
+      hrsToShed = (((state.soc - state.shedCutoff) / 100) * battCapWh) / (activeTotalW / 0.93);
+      hrsAfterShed = (((state.shedCutoff - 10) / 100) * battCapWh) / (mainDeliveredW / 0.93);
+      shedTotalHrs = hrsToShed + hrsAfterShed;
+    }
+
+    let runtimeText = "> 48 h";
+    let runtimeSub = "No active AC load";
+    if (state.bypassMode === "off") {
       runtimeText = "Isolated";
+      runtimeSub = "MTS switch OFF";
+    } else if (activeTotalW <= 0) {
+      runtimeText = "> 48 h";
+      runtimeSub = "Zero active AC load";
+    } else if (state.bypassMode === "hybrid" && isOffGrid && battPowerW < -20) {
+      runtimeText = fmtRuntimeHrs(netDrainHrs);
+      if (pv.actualPowerW > 20) {
+        runtimeSub = `net w/ PV (${fmtRuntimeHrs(battOnlyHrs)} no-sun)`;
+      } else if (shedTotalHrs > battOnlyHrs + 0.05) {
+        runtimeSub = `flat (${fmtRuntimeHrs(shedTotalHrs)} w/ shed)`;
+      } else {
+        runtimeSub = `to 10% (${state.soc}% SoC)`;
+      }
+    } else if (state.bypassMode === "hybrid" && isOffGrid && battPowerW > 20) {
+      runtimeText = fmtRuntimeHrs(battOnlyHrs);
+      runtimeSub = state.soc < 100 ? `no-sun · full in ${fmtRuntimeHrs(timeToFullHrs)}` : "no-sun backup · 100% full";
+    } else if (state.bypassMode === "hybrid" && isOffGrid) {
+      runtimeText = fmtRuntimeHrs(battOnlyHrs);
+      runtimeSub = "no-sun · PV balanced";
+    } else {
+      runtimeText = fmtRuntimeHrs(battOnlyHrs);
+      runtimeSub = (state.soc < 100 && battPowerW > 20)
+        ? `if outage · full ${fmtRuntimeHrs(timeToFullHrs)}`
+        : "if grid fails (no-sun)";
     }
 
     return {
@@ -2454,6 +2523,8 @@
       ac2W,
       ac3W,
       microW,
+      mainDemandW,
+      acEachW,
       mainDeliveredW,
       smartDeliveredW,
       activeTotalW,
@@ -2467,7 +2538,15 @@
       smartAutoShed,
       faultReason,
       warnReason,
-      runtimeText
+      runtimeText,
+      runtimeSub,
+      battOnlyHrs,
+      fullBattOnlyHrs,
+      netDrainHrs,
+      timeToFullHrs,
+      hrsToShed,
+      hrsAfterShed,
+      shedTotalHrs
     };
   }
 
@@ -2641,6 +2720,80 @@
     $("sumShed").textContent = sim.shedHours.toFixed(1) + " h";
   }
 
+  function renderRuntimeTable(snap) {
+    const p2 = state.phase === 2;
+    const bankKwh = (snap.battCapWh / 1000).toFixed(2);
+    $("runtimeTableSubtitle").textContent = `${bankKwh} kWh bank @ ${state.soc}% SoC (93% inverter efficiency, 10% reserve)`;
+    $("thRuntimeNow").textContent = `From ${state.soc}% SoC`;
+
+    const calcBackup = (startSoc, totalW, shedBaseW) => {
+      const dcW = totalW > 0 ? totalW / 0.93 : 0;
+      const flatHrs = dcW > 0 ? (Math.max(0, (startSoc - 10) / 100) * snap.battCapWh) / dcW : Infinity;
+      if (!shedBaseW || totalW <= shedBaseW || startSoc <= state.shedCutoff || state.shedCutoff <= 10) {
+        return fmtRuntimeHrs(flatHrs);
+      }
+      const hBefore = (((startSoc - state.shedCutoff) / 100) * snap.battCapWh) / (totalW / 0.93);
+      const hAfter = (((state.shedCutoff - 10) / 100) * snap.battCapWh) / (shedBaseW / 0.93);
+      return `${fmtRuntimeHrs(flatHrs)} flat (${fmtRuntimeHrs(hBefore + hAfter)} w/ shed)`;
+    };
+
+    const fanNightW = state.fanType === "duravolt" ? 90 : 180;
+    const fanTag = state.fanType === "duravolt" ? "2x DuraVolt DC" : "2x AC Ceiling";
+    const sleepW = fanNightW + 95 + 380;
+    const essentialW = snap.mainDemandW;
+    const oneAcW = essentialW + snap.acEachW;
+    const twoAcW = essentialW + 2 * snap.acEachW;
+
+    const scenarios = [
+      {
+        active: true,
+        name: "Active selected load (right now)",
+        watts: snap.activeTotalW,
+        shedBaseW: snap.smartDeliveredW > 0 && snap.mainDeliveredW > 0 ? snap.mainDeliveredW : 0
+      },
+      {
+        active: false,
+        name: `Essential bus only (${fanTag} + Starlink/PC + fridge)`,
+        watts: essentialW,
+        shedBaseW: 0
+      },
+      {
+        active: false,
+        name: `Overnight sleep mode (${fanTag} + lights + router idle + fridge)`,
+        watts: sleepW,
+        shedBaseW: 0
+      },
+      {
+        active: false,
+        name: `Essential + 1 ${state.acType === "inverter" ? "inverter AC" : "fixed AC"} (${snap.acEachW} W)`,
+        watts: oneAcW,
+        shedBaseW: essentialW
+      },
+      {
+        active: false,
+        name: `Essential + 2 ${state.acType === "inverter" ? "inverter ACs" : "fixed ACs"} (${(2 * snap.acEachW).toLocaleString()} W)${!p2 && state.acType === "fixed" ? " [Overload]" : ""}`,
+        watts: twoAcW,
+        shedBaseW: essentialW
+      }
+    ];
+
+    $("runtimeTableBody").innerHTML = scenarios.map((sc) => {
+      const dcW = Math.round(sc.watts / 0.93);
+      const dcAmps = Math.round(dcW / 51.2);
+      const loadCol = sc.watts > 0
+        ? `${sc.watts.toLocaleString()} W AC (~${dcW.toLocaleString()} W / ${dcAmps} A DC)`
+        : "0 W (idle)";
+      return `
+        <tr class="${sc.active ? "runtime-active-row" : ""}">
+          <td><strong>${sc.name}</strong></td>
+          <td>${loadCol}</td>
+          <td><strong>${calcBackup(state.soc, sc.watts, sc.shedBaseW)}</strong></td>
+          <td class="td-muted">${calcBackup(100, sc.watts, sc.shedBaseW)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
   function renderScheduleTable() {
     const p2 = state.phase === 2;
     const arr = ARRAY_PRESETS[state.arrayKey];
@@ -2773,6 +2926,9 @@
           ["Continuous current", p2 ? "400A bank capability" : "200A max charge/discharge"],
           ["BMS comms", "RJ45 CAN 2.0 / RS485 cable directly to inverter BMS port"],
           ["Cycle life & warranty", "6,000+ cycles at 80% DoD; 5-yr CarlCare Nigeria warranty"],
+          ["Runtime to 10%", snap.activeTotalW > 0
+            ? `${fmtRuntimeHrs(snap.battOnlyHrs)} @ ${state.soc}% SoC (${fmtRuntimeHrs(snap.fullBattOnlyHrs)} from 100%)${snap.shedTotalHrs > 0 ? ` | ${fmtRuntimeHrs(snap.shedTotalHrs)} w/ Smart Shed` : ""}`
+            : "> 48 h (no active AC load)"],
           ["Live state", `${Math.round(state.soc)}% SoC | ${snap.battVolts.toFixed(1)}V | ${snap.battAmps >= 0 ? "+" : ""}${snap.battAmps.toFixed(1)} A`]
         ]
       },
@@ -2876,6 +3032,7 @@
       : `${snap.battPowerW > 0 ? "+" : ""}${snap.battPowerW.toLocaleString()} W`;
     $("mSurge").textContent = `${snap.surgeVA.toLocaleString()} VA`;
     $("mRuntime").textContent = snap.runtimeText;
+    $("mRuntimeSub").textContent = snap.runtimeSub;
 
     $("svg-pv-model").textContent = arr.label;
     const topoLabel = p2 && arr.parallel >= 2
@@ -2947,7 +3104,9 @@
       ? `Discharging: ${snap.battPowerW.toLocaleString()} W (${snap.battAmps.toFixed(1)} A)`
       : "Idle: 0 W (0.0 A)";
     $("svg-batt-volt").textContent = `Bus: ${snap.battVolts.toFixed(1)} V DC | BMS CAN`;
-    $("svg-batt-max").textContent = p2 ? "400A bank | 5-yr CarlCare" : "200A max | 5-yr CarlCare";
+    $("svg-batt-max").textContent = snap.activeTotalW > 0
+      ? `Runtime: ${fmtRuntimeHrs(snap.battOnlyHrs)} @ ${snap.activeTotalW.toLocaleString()}W`
+      : (p2 ? "400A bank | 5-yr CarlCare" : "200A max | 5-yr CarlCare");
 
     $("svg-main-total").textContent = `${snap.mainDeliveredW.toLocaleString()} W`;
     $("svg-main-src").textContent = state.bypassMode === "bypass" ? "From MTS" : "From INV";
@@ -2997,6 +3156,7 @@
 
     const sim = run24hSimulation();
     renderChart(sim);
+    renderRuntimeTable(snap);
     renderScheduleTable();
     renderInspector(snap);
     renderCostAndRoi();
